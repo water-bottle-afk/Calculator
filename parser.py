@@ -26,6 +26,7 @@ class ExpressionParser:
             Subtract: SUBTRACT_SYMBOL,
             Multiply: MULTIPLY_SYMBOL,
             Divide: DIVIDE_SYMBOL,
+            Factorial: FACTORIAL_SYMBOL,
         }
 
     def parse_to_expression(self) -> ExpressionElement:

@@ -1,6 +1,6 @@
 __author__ = "Nadav"
 
-from abstract_classes import BinaryOperator, ExpressionElement
+from abstract_classes import BinaryOperator, UnaryOperator, ExpressionElement
 from calc_config import *
 
 class Operand(ExpressionElement):
@@ -99,4 +99,31 @@ class Divide(BinaryOperator):
     def evaluate(self):
         """ Returns the evaluation of this operator """
         return self.expression_1.evaluate() / self.expression_2.evaluate()
+
+
+class Factorial(UnaryOperator):
+    """ A Factorial operator (!).
+        It's a binary operator with two operands.
+        For Example: Factorial(3) represents 3!"""
+
+    relative_expression_indexes = (-1,)
+
+    def __init__(self, expression: ExpressionElement):
+        super().__init__(FACTORIAL_SYMBOL,FACTORIAL_PRIORITY, expression)
+
+    def evaluate(self):
+        """ Returns the evaluation of this operator """
+        # TODO: check if float
+        return self.factorial_evaluate()
+
+    def factorial_evaluate(self) -> int:
+        """ Returns the evaluation of this operator """
+        total = 1
+        if int(self.expression.evaluate()) == 0 or int(self.expression.evaluate()) == 1:
+            return 1
+
+        for i in range (1, int(self.expression.evaluate())+1):
+            total *= i
+
+        return total
 

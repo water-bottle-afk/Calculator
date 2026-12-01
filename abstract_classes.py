@@ -15,7 +15,7 @@ class ExpressionElement(ABC):
     """
 
     @abstractmethod
-    def evaluate(self) -> Number:
+    def evaluate(self) -> int | float:
         """ An Abstract method for evaluating the expression. """
         ...
 
@@ -53,9 +53,8 @@ class BinaryOperator(Operator):
 class UnaryOperator(Operator):
     """ A class for representing a unary operator."""
 
-    def __init__(self, operator_symbol, expression: ExpressionElement,
-                 has_right_expression: bool, has_left_expression: bool):
-        super().__init__(operator_symbol)
+    def __init__(self, operator_symbol, priority: int, expression: ExpressionElement):
+        super().__init__(operator_symbol, priority)
         self.expression = expression
 
     def __str__(self) -> str:
