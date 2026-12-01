@@ -71,12 +71,16 @@ class ExpressionParser:
                                           symbol_index: int):
 
         """ Replaces the elements in the separated list with the new expression element """
-        left_elements_poped = 0  #
-        self.separated_by_symbols[symbol_index] = new_expression
-        for relative_index in type(new_expression).relative_expression_indexes:
-            self.separated_by_symbols.pop(symbol_index - left_elements_poped + relative_index)
-            if relative_index < 0:
-                left_elements_poped += 1
+        symbol = self.separated_by_symbols[symbol_index]
+        try:
+            left_elements_poped = 0  #
+            self.separated_by_symbols[symbol_index] = new_expression
+            for relative_index in type(new_expression).relative_expression_indexes:
+                self.separated_by_symbols.pop(symbol_index - left_elements_poped + relative_index)
+                if relative_index < 0:
+                    left_elements_poped += 1
+        except IndexError as e:
+            raise MissingOperandError(symbol)
 
         # for example:
         # 0   1   2   3   4      (indexes)
