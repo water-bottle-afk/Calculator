@@ -26,6 +26,8 @@ priorities = {
          LOWEST_PRIORITY : [ADD_SYMBOL, SUBTRACT_SYMBOL],
      }
 
+all_symbols = [ADD_SYMBOL, SUBTRACT_SYMBOL, MULTIPLY_SYMBOL, DIVIDE_SYMBOL, RIGHT_PARENTHESIS_SYMBOL, LEFT_PARENTHESIS_SYMBOL]
+
 calc_stdin = stdin
 calc_stdout = stdout
 calc_stderr = stderr

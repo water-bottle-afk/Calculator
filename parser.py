@@ -25,13 +25,8 @@ class ExpressionParser:
             Add: ADD_SYMBOL,
             Subtract: SUBTRACT_SYMBOL,
             Multiply: MULTIPLY_SYMBOL,
-            Divide: DIVIDE_SYMBOL
+            Divide: DIVIDE_SYMBOL,
         }
-
-    def get_all_symbols(self) -> list:
-        """ Returns a list of all of the symbols """
-        symbols = []
-        return list(set(list(self.classes_symbols.values())))
 
     def parse_to_expression(self) -> ExpressionElement:
         """ Returns the parsed expression """
@@ -39,7 +34,11 @@ class ExpressionParser:
         self.separated_by_symbols = self.separate_exercise_by_symbols()
 
         while len(self.separated_by_symbols) > 1:
-            # find highest priority operator
+
+            if RIGHT_PARENTHESIS_SYMBOL in self.separated_by_symbols:
+                self.handle_parentheses()
+                continue
+
             symbol, index = self.find_highest_priority_operator()
             if symbol is None:
                 raise InvalidExpressionError('No symbol found')
@@ -53,6 +52,36 @@ class ExpressionParser:
             self.replace_elements_with_an_operator(new_element_expression, index)
 
         return self.separated_by_symbols[0]
+
+    def handle_parentheses(self):
+        right_parentheses_index, left_parentheses_index = self.find_parentheses()
+        parser_parentheses = ExpressionParser("".join(
+            [str(item) for item in
+             self.separated_by_symbols[right_parentheses_index + 1:left_parentheses_index]]))
+
+        parentheses_expression = parser_parentheses.parse_to_expression()
+
+
+        # replace
+        for index in range(right_parentheses_index, left_parentheses_index + 1):
+            self.separated_by_symbols.pop(right_parentheses_index)
+
+        self.separated_by_symbols.insert(right_parentheses_index, parentheses_expression)
+
+    def find_parentheses(self):
+        """ finds the indexes of parentheses """
+        index_of_right_parentheses = 0
+        index_of_left_parentheses = 0
+
+        for index, ch in enumerate(self.separated_by_symbols):
+            if ch == RIGHT_PARENTHESIS_SYMBOL:
+                index_of_right_parentheses = index
+            if ch == LEFT_PARENTHESIS_SYMBOL:
+                index_of_left_parentheses = index
+
+                return index_of_right_parentheses, index_of_left_parentheses
+
+        return None, None
 
     def create_operator_by_symbol(self, symbol: str, index: int) -> Operator:
         """ Singleton for creating the expression element by symbol"""
@@ -96,15 +125,17 @@ class ExpressionParser:
 
         buffer = ''
         separated = []
-        symbols = self.get_all_symbols()
+        symbols = all_symbols
 
         for ch in self.exercise:
             if ch not in symbols:
                 buffer += ch
             else:
-                separated.append(Operand(buffer))
+                if buffer != '':
+                    separated.append(Operand(buffer))
+                    buffer = ''
+
                 separated.append(ch)
-                buffer = ''
 
         if buffer != '':
             separated.append(Operand(buffer))

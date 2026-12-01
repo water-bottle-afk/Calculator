@@ -91,8 +91,6 @@ class Divide(BinaryOperator):
         It's a binary operator with two operands.
         For Example: Divide(3,5) represents 3/5."""
 
-    symbol = "/"
-    priority = 2
     relative_expression_indexes = (-1, 1)
 
     def __init__(self, expression_1: ExpressionElement, expression_2: ExpressionElement):
@@ -101,3 +99,4 @@ class Divide(BinaryOperator):
     def evaluate(self):
         """ Returns the evaluation of this operator """
         return self.expression_1.evaluate() / self.expression_2.evaluate()
+

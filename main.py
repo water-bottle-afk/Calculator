@@ -4,5 +4,5 @@ __author__ = "Nadav"
 from calculator import Calculator
 
 if __name__ == "__main__":
-    calculator = Calculator("1+2*2/4+5-2*3")
+    calculator = Calculator("11*(3+5)")
     print(f"{calculator.exercise} = {calculator.calculate()}")
