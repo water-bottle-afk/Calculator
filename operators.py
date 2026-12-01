@@ -2,6 +2,8 @@ __author__ = "Nadav"
 
 from abstract_classes import BinaryOperator, UnaryOperator, ExpressionElement
 from calc_config import *
+from exceptions import *
+
 
 class Operand(ExpressionElement):
     """
@@ -9,7 +11,7 @@ class Operand(ExpressionElement):
     A number is an ExpressionElement.
     """
 
-    def __init__(self, number:str):
+    def __init__(self, number: str):
         # A number could be int, float, etc.
         self.number = Operand.parse_from_str_to_number(number)
 
@@ -25,8 +27,7 @@ class Operand(ExpressionElement):
         except ValueError:
             print(f"Value error! The Exercise must contain numbers and symbols only!"
                   f" tried to numberize {buffer}", file=calc_stderr)
-            exit(1) #TODO: add error/Exception/exit values
-
+            exit(1)  # TODO: add error/Exception/exit values
 
     def evaluate(self) -> int | float:
         """ :returns the value of the number. """
@@ -39,6 +40,7 @@ class Operand(ExpressionElement):
     def __repr__(self) -> str:
         """ A string representation. """
         return str(self.number)
+
 
 class Add(BinaryOperator):
     """ An Add operator (+).
@@ -94,7 +96,7 @@ class Divide(BinaryOperator):
     relative_expression_indexes = (-1, 1)
 
     def __init__(self, expression_1: ExpressionElement, expression_2: ExpressionElement):
-        super().__init__(DIVIDE_SYMBOL,DIVIDE_PRIORITY, expression_1, expression_2)
+        super().__init__(DIVIDE_SYMBOL, DIVIDE_PRIORITY, expression_1, expression_2)
 
     def evaluate(self):
         """ Returns the evaluation of this operator """
@@ -103,27 +105,48 @@ class Divide(BinaryOperator):
 
 class Factorial(UnaryOperator):
     """ A Factorial operator (!).
-        It's a binary operator with two operands.
+        It's an unary operator with one operand.
         For Example: Factorial(3) represents 3!"""
 
     relative_expression_indexes = (-1,)
 
     def __init__(self, expression: ExpressionElement):
-        super().__init__(FACTORIAL_SYMBOL,FACTORIAL_PRIORITY, expression)
+        super().__init__(FACTORIAL_SYMBOL, FACTORIAL_PRIORITY, expression)
 
     def evaluate(self):
         """ Returns the evaluation of this operator """
-        # TODO: check if float
         return self.factorial_evaluate()
 
     def factorial_evaluate(self) -> int:
         """ Returns the evaluation of this operator """
+        try:
+            int(self.expression.evaluate())
+        except ValueError:
+            raise FactorialOfFloatValue(self.expression.evaluate())
+
         total = 1
-        if int(self.expression.evaluate()) == 0 or int(self.expression.evaluate()) == 1:
+        if self.expression.evaluate() == 0 or self.expression.evaluate() == 1:
             return 1
 
-        for i in range (1, int(self.expression.evaluate())+1):
+        if self.expression.evaluate() < 0:
+            raise FactorialOfNegativeValue(self.expression.evaluate())
+
+        for i in range(1, self.expression.evaluate() + 1):
             total *= i
 
         return total
 
+
+class Tilda(UnaryOperator):
+    """ A Tilda operator (~).
+        It's an unary operator with one operand.
+        For Example: Tilda(3) represents ~3"""
+
+    relative_expression_indexes = (1,)
+
+    def __init__(self, expression: ExpressionElement):
+        super().__init__(FACTORIAL_SYMBOL, FACTORIAL_PRIORITY, expression)
+
+    def evaluate(self):
+        """ Returns the evaluation of this operator """
+        return self.expression.evaluate() * (-1)

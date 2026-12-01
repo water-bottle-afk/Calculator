@@ -27,6 +27,7 @@ class ExpressionParser:
             Multiply: MULTIPLY_SYMBOL,
             Divide: DIVIDE_SYMBOL,
             Factorial: FACTORIAL_SYMBOL,
+            Tilda: TILDA_SYMBOL
         }
 
     def parse_to_expression(self) -> ExpressionElement:
