@@ -63,7 +63,6 @@ class ExpressionParser:
 
         parentheses_expression = parser_parentheses.parse_to_expression()
 
-
         # replace
         for index in range(right_parentheses_index, left_parentheses_index + 1):
             self.separated_by_symbols.pop(right_parentheses_index)
@@ -146,20 +145,35 @@ class ExpressionParser:
 
     def find_highest_priority_operator(self):
         """ Returns the index of the highest priority symbol in exercise """
-
         priority_values = sorted(list(priorities.keys()), reverse=True)
 
         for priority in priority_values:  # From highest Priority to lowest
             symbol, index = self.symbol_from_list_in_exercise(priorities[priority])
-            if symbol != '':
+            if symbol is not None:
                 return symbol, index
 
         return None, None
 
     def symbol_from_list_in_exercise(self, symbols_list: list) -> Tuple[str, int]:
-        """ Gets a list of symbols, returns the symbol and its index in the exercise """
+        """ Gets a list of symbols, returns the symbol and its index in the exercise
+         Mathematical Order"""
+
+        symbols_and_indexes = []
+
         for symbol in symbols_list:
             if symbol in self.separated_by_symbols:
-                return symbol, self.separated_by_symbols.index(symbol)
+                symbols_and_indexes.append((symbol, self.separated_by_symbols.index(symbol)))
 
-        return '', -1
+        if not symbols_and_indexes:
+            return None, None
+
+        min_index = symbols_and_indexes[0][1]
+
+        symbol_to_return, index_to_return = symbols_and_indexes[0][0], symbols_and_indexes[0][1]
+        for symbol, index in symbols_and_indexes:
+            if index < min_index:
+                min_index = index
+                index_to_return = index
+                symbol_to_return = symbol
+
+        return symbol_to_return, index_to_return

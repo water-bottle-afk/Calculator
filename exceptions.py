@@ -8,7 +8,7 @@ class InvalidExpressionError(Exception):
         self.message = message
 
     def __str__(self) -> str:
-        f"""Invalid Expression!"""
+        return f"""Invalid Expression!"""
 
 
 class MissingOperandError(Exception):
