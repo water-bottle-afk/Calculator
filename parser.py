@@ -29,7 +29,10 @@ class ExpressionParser:
             Factorial: FACTORIAL_SYMBOL,
             Tilda: TILDA_SYMBOL,
             Modulo: MODULO_SYMBOL,
-            Power: POWER_SYMBOL
+            Power: POWER_SYMBOL,
+            Average: AVERAGE_SYMBOL,
+            Min: MIN_SYMBOL,
+            Max: MAX_SYMBOL
         }
 
     def parse_to_expression(self) -> ExpressionElement:
@@ -55,7 +58,7 @@ class ExpressionParser:
             # replace it with the current elements
             self.replace_elements_with_an_operator(new_element_expression, index)
 
-        return self.separated_by_symbols[0]
+        return self.separated_by_symbols[0] # only one element
 
     def handle_parentheses(self):
         right_parentheses_index, left_parentheses_index = self.find_parentheses()

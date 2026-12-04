@@ -180,3 +180,48 @@ class Power(BinaryOperator):
     def evaluate(self):
         """ Returns the evaluation of this operator """
         return self.expression_1.evaluate() ** self.expression_2.evaluate()
+
+
+class Min(BinaryOperator):
+    """ A Min operator (&).
+               It's a binary operator with two operands.
+               For Example: Min(3,5) represents 3&5."""
+
+    relative_expression_indexes = (-1, 1)
+
+    def __init__(self, expression_1: ExpressionElement, expression_2: ExpressionElement):
+        super().__init__(MIN_SYMBOL, MIN_PRIORITY, expression_1, expression_2)
+
+    def evaluate(self):
+        """ Returns the evaluation of this operator """
+        return min(self.expression_1.evaluate(), self.expression_2.evaluate())
+
+
+class Max(BinaryOperator):
+    """ A Max operator ($).
+               It's a binary operator with two operands.
+               For Example: Max(3,5) represents 3$5."""
+
+    relative_expression_indexes = (-1, 1)
+
+    def __init__(self, expression_1: ExpressionElement, expression_2: ExpressionElement):
+        super().__init__(MAX_SYMBOL, MAX_PRIORITY, expression_1, expression_2)
+
+    def evaluate(self):
+        """ Returns the evaluation of this operator """
+        return max(self.expression_1.evaluate(), self.expression_2.evaluate())
+
+
+class Average(BinaryOperator):
+    """ An Average operator (@).
+               It's a binary operator with two operands.
+               For Example: Average(3,5) represents 3@5."""
+
+    relative_expression_indexes = (-1, 1)
+
+    def __init__(self, expression_1: ExpressionElement, expression_2: ExpressionElement):
+        super().__init__(AVERAGE_SYMBOL, AVERAGE_PRIORITY, expression_1, expression_2)
+
+    def evaluate(self):
+        """ Returns the evaluation of this operator """
+        return (self.expression_1.evaluate() + self.expression_2.evaluate()) / 2
