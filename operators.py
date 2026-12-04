@@ -150,3 +150,33 @@ class Tilda(UnaryOperator):
     def evaluate(self):
         """ Returns the evaluation of this operator """
         return self.expression.evaluate() * (-1)
+
+
+class Modulo(BinaryOperator):
+    """ A Modulo operator (%)
+            It's a binary operator with two operands.
+            For Example: Modulo(3,5) represents 3%5."""
+
+    relative_expression_indexes = (-1, 1)
+
+    def __init__(self, expression_1: ExpressionElement, expression_2: ExpressionElement):
+        super().__init__(MODULO_SYMBOL, MODULO_PRIORITY, expression_1, expression_2)
+
+    def evaluate(self):
+        """ Returns the evaluation of this operator """
+        return self.expression_1.evaluate() % self.expression_2.evaluate()
+
+
+class Power(BinaryOperator):
+    """ A Power operator (^).
+               It's a binary operator with two operands.
+               For Example: Power(3,5) represents 3^5."""
+
+    relative_expression_indexes = (-1, 1)
+
+    def __init__(self, expression_1: ExpressionElement, expression_2: ExpressionElement):
+        super().__init__(POWER_SYMBOL, POWER_PRIORITY, expression_1, expression_2)
+
+    def evaluate(self):
+        """ Returns the evaluation of this operator """
+        return self.expression_1.evaluate() ** self.expression_2.evaluate()

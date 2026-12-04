@@ -27,7 +27,9 @@ class ExpressionParser:
             Multiply: MULTIPLY_SYMBOL,
             Divide: DIVIDE_SYMBOL,
             Factorial: FACTORIAL_SYMBOL,
-            Tilda: TILDA_SYMBOL
+            Tilda: TILDA_SYMBOL,
+            Modulo: MODULO_SYMBOL,
+            Power: POWER_SYMBOL
         }
 
     def parse_to_expression(self) -> ExpressionElement:
@@ -161,8 +163,7 @@ class ExpressionParser:
         symbols_and_indexes = []
 
         for symbol in symbols_list:
-            if symbol in self.separated_by_symbols:
-                symbols_and_indexes.append((symbol, self.separated_by_symbols.index(symbol)))
+            self.add_all_appearances_of_symbol(symbol, symbols_and_indexes)
 
         if not symbols_and_indexes:
             return None, None
@@ -177,3 +178,9 @@ class ExpressionParser:
                 symbol_to_return = symbol
 
         return symbol_to_return, index_to_return
+
+    def add_all_appearances_of_symbol(self, symbol: str, symbols_and_indexes: list):
+        """ Adds all appearances of symbol in exercise """
+        for index, symbol_in_list in enumerate(self.separated_by_symbols):
+            if symbol == symbol_in_list:
+                symbols_and_indexes.append((symbol, index))
