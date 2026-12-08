@@ -257,8 +257,12 @@ class Minus(LeftUnaryOperator):
 
 class RightParentheses:
     """ A Right Parentheses operator )."""
+    def __init__(self):
+        ...
 
 
 class LeftParentheses:
     """ A Left Parentheses operator (."""
+    def __init__(self):
+        ...
 

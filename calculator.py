@@ -25,9 +25,12 @@ class Calculator:
         self.stderr = stderr
         self.parser = ExpressionParser(self.exercise)
         try:
+            self.parser.parse_exercise_to_list()
             self.expression = self.parser.parse_to_expression()
         except IndexError:
             raise InvalidExpressionError('There is an empty expression.')
+        except Exception as e:
+            raise InvalidExpressionError(str(e))
 
 
     def calculate(self):

@@ -3,12 +3,10 @@ __author__ = "Nadav"
 
 from calculator import Calculator
 from parser import ExpressionParser
+from operators import Minus
 
 if __name__ == "__main__":
-    # calculator = Calculator("()")
-    # print(f"{calculator.exercise} = {calculator.calculate()}")
+    calculator = Calculator("(2--(-3+4))")
+    print(f"{calculator.exercise} = {calculator.calculate()}")
 
-    st = "2--(-3+4)"
-    e = ExpressionParser(st)
-    e.parse_to_expression()
 

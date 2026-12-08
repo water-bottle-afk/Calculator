@@ -51,8 +51,6 @@ class ExpressionParser:
 
         self.all_symbols = self.operators_symbols.values()
 
-    #  self.parse_exercise_to_list()
-
     def parse_to_expression(self) -> ExpressionElement:
         """ Modifies the parsed expression into one element expression """
 
@@ -65,42 +63,17 @@ class ExpressionParser:
             # update list
             self.set_operands_into_operator(index_of_operator, index_of_right_parentheses)
 
-        return self.separated_by_symbols[0]  # only one element
-
-    def handle_parentheses(self):
-        right_parentheses_index, left_parentheses_index = self.find_parentheses()
-        parser_parentheses = ExpressionParser("".join(
-            [str(item) for item in
-             self.separated_by_symbols[right_parentheses_index + 1:left_parentheses_index]]))
-
-        parentheses_expression = Parentheses(parser_parentheses.parse_to_expression())
-
-        # replace
-        for index in range(right_parentheses_index, left_parentheses_index + 1):
-            self.separated_by_symbols.pop(right_parentheses_index)
-
-        self.separated_by_symbols.insert(right_parentheses_index, parentheses_expression)
-
-    def find_parentheses(self):
-        """ finds the indexes of parentheses """
-        index_of_right_parentheses = 0
-        index_of_left_parentheses = 0
-
-        for index, ch in enumerate(self.separated_by_symbols):
-            if ch == RIGHT_PARENTHESIS_SYMBOL:
-                index_of_right_parentheses = index
-            if ch == LEFT_PARENTHESIS_SYMBOL:
-                index_of_left_parentheses = index
-
-                return index_of_right_parentheses, index_of_left_parentheses
-
-        return None, None
+        return self.parsed_exercise[0]  # only one element
 
     def set_operands_into_operator(self, operator_index: int, index_of_right_parentheses=None):
 
         """ Replaces the elements in the separated list with the new expression element """
+        # for example:
+        # 2   Mul   3   Add   1      (the exercise)
+        # Mul  3   Add   1           (set 2 as expression_1)
+        # Mul Add   1              (set 3 as expression_2)
 
-        if index_of_right_parentheses is not None:  # creating an Parentheses Operator
+        if index_of_right_parentheses is not None:  # creating a Parentheses Operator
             parser_in_parentheses = ExpressionParser("",
                                                      self.parsed_exercise
                                                      [operator_index + 1:index_of_right_parentheses])
@@ -110,30 +83,26 @@ class ExpressionParser:
             self.put_parentheses_expression(parentheses_expression, operator_index, index_of_right_parentheses)
             return
 
-        operator_relative_indexes = self.parsed_exercise[operator_index].relative_expression_indexes
+        operator = self.parsed_exercise[operator_index]
+        operator_relative_indexes = operator.relative_expression_indexes
 
         try:
-            left_elements_poped = 0  #
-
-            for relative_index in operator_relative_indexes:
-                self.parsed_exercise.pop(operator_index - left_elements_poped + relative_index)
-                if relative_index < 0:
-                    left_elements_poped += 1
+            while not operator.has_all_elements():
+                left_elements_popped = 0  #
+                for relative_index in operator_relative_indexes:
+                    popped_element = self.parsed_exercise.pop(operator_index - left_elements_popped + relative_index)
+                    operator.add_expression(popped_element)
+                    if relative_index < 0:
+                        left_elements_popped += 1
+            return
         except IndexError:
             raise InvalidExpressionError
-
-        # for example:
-        # 0   1   2   3   4      (indexes)
-        # 2  Mul  3   +   1      (the exercise)
-        # Mul 3   +  1           (del 2)
-        # Mul +   1              (del 3)
-
 
     def put_parentheses_expression(self, parentheses_expression: Parentheses, index_of_left_parentheses: int,
                                    index_of_right_parentheses: int):
         """ Puts the parentheses expression element in the separated list and remove the previous expression """
         self.parsed_exercise[index_of_left_parentheses] = parentheses_expression
-        for index_to_remove in range(index_of_left_parentheses + 1, index_of_right_parentheses+1):
+        for index_to_remove in range(index_of_left_parentheses + 1, index_of_right_parentheses + 1):
             self.parsed_exercise.pop(index_to_remove)
 
     def parse_exercise_to_list(self) -> list:
@@ -153,12 +122,12 @@ class ExpressionParser:
                     separated.append(Operand(buffer))
                     buffer = ''
 
-                separated.append(self.get_operator_class_by_symbol(ch, index))
+                separated.append(self.get_operator_class_by_symbol(ch, index)())
 
         if buffer != '':
             separated.append(Operand(buffer))
 
-        return separated
+        self.parsed_exercise = separated
 
     def get_operator_class_by_symbol(self, symbol: str, index: int) -> Operator:
         classes = [cls for cls in self.operators_symbols.keys() if
@@ -204,27 +173,10 @@ class ExpressionParser:
 
         for index, element in enumerate(self.parsed_exercise):
             for operator in operators_classes:
-                if element == operator:
+                if type(element) == operator and not element.has_all_elements():
                     return index, None
 
         return None, None
-
-        # symbols_and_indexes = []
-        #
-        # for operator in operators_classes:
-        #     self.add_all_appearances_of_operator(operator)
-        #
-        # if not symbols_and_indexes:
-        #     return None, None
-        #
-        # min_index = symbols_and_indexes[0][1]
-        #
-        # symbol_to_return, index_to_return = symbols_and_indexes[0][0], symbols_and_indexes[0][1]
-        # for symbol, index in symbols_and_indexes:
-        #     if index < min_index:
-        #         min_index = index
-        #         index_to_return = index
-        #         symbol_to_return = symbol
 
     def find_parentheses_by_order(self):
         last_left_parentheses = None
