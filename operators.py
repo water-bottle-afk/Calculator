@@ -1,5 +1,7 @@
 __author__ = "Nadav"
 
+from typing import override
+
 from abstract_classes import BinaryOperator, UnaryOperator, ExpressionElement
 from calc_config import *
 from exceptions import *
@@ -47,11 +49,10 @@ class Add(BinaryOperator):
         It's a binary operator with two operands.
         For Example: Add(3,5) represents 3+5."""
 
-    relative_expression_indexes = (-1, 1)
+    def __init__(self):
+        super().__init__(ADD_SYMBOL, ADD_PRIORITY)
 
-    def __init__(self, expression_1: ExpressionElement, expression_2: ExpressionElement):
-        super().__init__(ADD_SYMBOL, ADD_PRIORITY, expression_1, expression_2)
-
+    @override
     def evaluate(self):
         """ Returns the evaluation of this operator """
         return self.expression_1.evaluate() + self.expression_2.evaluate()
@@ -62,11 +63,8 @@ class Subtract(BinaryOperator):
         It's a binary operator with two operands.
         For Example: Subtract(3,5) represents 3-5."""
 
-    relative_expression_indexes = (-1, 1)
-
     def __init__(self, expression_1: ExpressionElement, expression_2: ExpressionElement):
-        super().__init__(SUBTRACT_SYMBOL, SUBTRACT_PRIORITY,
-                         expression_1, expression_2)
+        super().__init__(SUBTRACT_SYMBOL, SUBTRACT_PRIORITY)
 
     def evaluate(self):
         """ Returns the evaluation of this operator """
@@ -103,6 +101,20 @@ class Divide(BinaryOperator):
         return self.expression_1.evaluate() / self.expression_2.evaluate()
 
 
+class Parentheses:
+    """ A class Parentheses ( ) .
+        For Example: Parentheses(3) represents (3)"""
+
+    # no relative index.
+
+    def __init__(self, expression: ExpressionElement):
+      self.expression = expression
+
+    def evaluate(self):
+        """ Returns the evaluation of this operator """
+        return self.expression.evaluate()
+
+
 class Factorial(UnaryOperator):
     """ A Factorial operator (!).
         It's an unary operator with one operand.
@@ -137,7 +149,7 @@ class Factorial(UnaryOperator):
         return total
 
 
-class Tilda(UnaryOperator):
+class Tilde(UnaryOperator):
     """ A Tilda operator (~).
         It's an unary operator with one operand.
         For Example: Tilda(3) represents ~3"""
@@ -145,6 +157,8 @@ class Tilda(UnaryOperator):
     relative_expression_indexes = (1,)
 
     def __init__(self, expression: ExpressionElement):
+        if isinstance(expression, Tilde):
+            raise TildeAfterTidleException
         super().__init__(FACTORIAL_SYMBOL, FACTORIAL_PRIORITY, expression)
 
     def evaluate(self):
@@ -225,3 +239,18 @@ class Average(BinaryOperator):
     def evaluate(self):
         """ Returns the evaluation of this operator """
         return (self.expression_1.evaluate() + self.expression_2.evaluate()) / 2
+
+
+
+class Minus(UnaryOperator):
+    """ A MinusSign operator (-)."""
+
+
+
+class RightParentheses():
+    """ A Right Parentheses operator )."""
+
+
+class LeftParentheses():
+    """ A Left Parentheses operator (."""
+

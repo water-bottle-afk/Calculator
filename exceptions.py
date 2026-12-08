@@ -8,7 +8,15 @@ class InvalidExpressionError(Exception):
         self.message = message
 
     def __str__(self) -> str:
-        return f"""Invalid Expression!"""
+        return f"""Invalid Expression! {self.message}"""
+
+
+class InvalidInput(Exception):
+    def __init__(self, message: str = ""):
+        self.message = message
+
+    def __str__(self) -> str:
+        return f"""Invalid Input - unrecognized expression! {self.message}"""
 
 
 class MissingOperandError(Exception):
@@ -33,3 +41,17 @@ class FactorialOfFloatValue(Exception):
 
     def __str__(self) -> str:
         f"""Cannot Factorial a float value {self.value}!"""
+
+class TildeAfterTidleException(Exception):
+    def __init__(self):
+        ...
+
+    def __str__(self) -> str:
+        f"""Cannot Tilde After a Tilde!"""
+
+class ParenthesesError(Exception):
+    def __init__(self, message: str = ""):
+        self.message = message
+
+    def __str__(self) -> str:
+        f"""An expression with parentheses must contain BOTH right and left parentheses! {self.message}"""

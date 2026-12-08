@@ -1,9 +1,10 @@
 __author__ = "Nadav"
 
+from typing import override
+
 """ A module for the abstract classes. """
 
 from abc import ABC, abstractmethod
-from numbers import Number
 from calc_config import *
 
 
@@ -25,7 +26,6 @@ class ExpressionElement(ABC):
         ...
 
 
-
 class Operator(ExpressionElement):
     """ An Abstract class for representing an operator. """
 
@@ -33,17 +33,33 @@ class Operator(ExpressionElement):
         self.operator_symbol = operator_symbol
         self.priority = priority
 
+    @abstractmethod
+    def has_all_elements(self):
+        """ checks whether the Operator has all the elements it needs. """
+        ...
+
 
 class BinaryOperator(Operator):
     """ A class for representing a binary operator.
-        A binary operator has its symbol, and two expression elements. """
+        A binary operator has its symbol, and two elements. """
 
-    def __init__(self, operator_symbol, priority: int,
-                 expression_1: ExpressionElement,
-                 expression_2: ExpressionElement):
+    def __init__(self, operator_symbol, priority: int, relative_expression_indexes=BINARY_RELATIVE_EXPRESSION_INDEXES):
         super().__init__(operator_symbol, priority)
+        self.expression_1 = None
+        self.expression_2 = None
+        self.relative_expression_indexes = relative_expression_indexes
+
+    def set_first_expression(self, expression_1: ExpressionElement):
+        """ Sets the first expression. """
         self.expression_1 = expression_1
+
+    def set_second_expression(self, expression_2: ExpressionElement):
+        """ Sets the second expression. """
         self.expression_2 = expression_2
+
+    @override
+    def has_all_elements(self):
+        return self.expression_1 is not None and self.expression_2 is not None
 
     def __str__(self) -> str:
         """ A string representation. """
@@ -53,10 +69,18 @@ class BinaryOperator(Operator):
 class UnaryOperator(Operator):
     """ A class for representing a unary operator."""
 
-    def __init__(self, operator_symbol, priority: int, expression: ExpressionElement):
+    def __init__(self, operator_symbol: str, priority: int):
         super().__init__(operator_symbol, priority)
+        self.expression = None
+
+    def set_expression(self, expression: ExpressionElement):
         self.expression = expression
 
     def __str__(self) -> str:
         """ A string representation. """
         ...
+
+
+class RightUnaryOperator(UnaryOperator):
+    """ A class for representing a right unary operator."""
+    def __init__(self, operator_symbol: str, priority: int, expression: ExpressionElement):
