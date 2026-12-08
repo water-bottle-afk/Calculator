@@ -76,6 +76,10 @@ class UnaryOperator(Operator):
     def set_expression(self, expression: ExpressionElement):
         self.expression = expression
 
+    @override
+    def has_all_elements(self):
+        return self.expression is not None
+
     def __str__(self) -> str:
         """ A string representation. """
         ...
@@ -83,4 +87,24 @@ class UnaryOperator(Operator):
 
 class RightUnaryOperator(UnaryOperator):
     """ A class for representing a right unary operator."""
-    def __init__(self, operator_symbol: str, priority: int, expression: ExpressionElement):
+    def __init__(self, operator_symbol: str, priority: int):
+        super().__init__(operator_symbol, priority)
+
+
+    @override
+    def __str__(self):
+        """ A string representation. """
+        return f"({self.expression} {self.operator_symbol})"
+
+
+
+class LeftUnaryOperator(UnaryOperator):
+    """ A class for representing a right unary operator."""
+    def __init__(self, operator_symbol: str, priority: int):
+        super().__init__(operator_symbol, priority)
+
+
+    @override
+    def __str__(self):
+        """ A string representation. """
+        return f"({self.operator_symbol} {self.expression})"
