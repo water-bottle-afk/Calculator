@@ -2,7 +2,8 @@ __author__ = "Nadav"
 
 from typing import override
 
-from abstract_classes import BinaryOperator, RightUnaryOperator, LeftUnaryOperator, ExpressionElement
+from abstract_classes import (BinaryOperator, RightUnaryOperator,
+                              LeftUnaryOperator, ExpressionElement, UnaryOperator)
 from calc_config import *
 from exceptions import *
 
@@ -100,21 +101,27 @@ class Divide(BinaryOperator):
         return self.expression_1.evaluate() / self.expression_2.evaluate()
 
 
-class Parentheses(ExpressionElement):
+class Parentheses(UnaryOperator):
     """ A class Parentheses ( ) .
         For Example: Parentheses(3) represents (3)"""
 
 
-    def __init__(self, expression: ExpressionElement):
-      self.expression = expression
+    def __init__(self):
+        super().__init__(RIGHT_PARENTHESIS_SYMBOL + LEFT_PARENTHESIS_SYMBOL, PARENTHESIS_PRIORITY)
+
 
     @override
     def evaluate(self):
         """ Returns the evaluation of this operator """
         return self.expression.evaluate()
 
-    @override
+
     def __str__(self):
+        """ A string representation. """
+        return f"( {self.expression.evaluate()} )"
+
+    @override
+    def __repr__(self):
         """ A string representation. """
         return f"( {self.expression.evaluate()} )"
 

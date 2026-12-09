@@ -55,7 +55,6 @@ class ExpressionParser:
         """ Modifies the parsed expression into one element expression """
 
         while len(self.parsed_exercise) > 1:
-
             index_of_operator, index_of_right_parentheses = self.find_highest_priority_operator()
             if index_of_operator is None:
                 raise InvalidExpressionError('No operator found')
@@ -79,8 +78,9 @@ class ExpressionParser:
                                                      [operator_index + 1:index_of_right_parentheses])
 
             new_expression = parser_in_parentheses.parse_to_expression()
-            parentheses_expression = Parentheses(new_expression)
-            self.put_parentheses_expression(parentheses_expression, operator_index, index_of_right_parentheses)
+            parentheses_operator = Parentheses()
+            parentheses_operator.set_expression(new_expression)
+            self.put_parentheses_operator(parentheses_operator, operator_index, index_of_right_parentheses)
             return
 
         operator = self.parsed_exercise[operator_index]
@@ -98,12 +98,12 @@ class ExpressionParser:
         except IndexError:
             raise InvalidExpressionError
 
-    def put_parentheses_expression(self, parentheses_expression: Parentheses, index_of_left_parentheses: int,
+    def put_parentheses_operator(self, parentheses_operator: Parentheses, index_of_left_parentheses: int,
                                    index_of_right_parentheses: int):
         """ Puts the parentheses expression element in the separated list and remove the previous expression """
-        self.parsed_exercise[index_of_left_parentheses] = parentheses_expression
+        self.parsed_exercise[index_of_left_parentheses] = parentheses_operator
         for index_to_remove in range(index_of_left_parentheses + 1, index_of_right_parentheses + 1):
-            self.parsed_exercise.pop(index_to_remove)
+            self.parsed_exercise.pop(index_of_left_parentheses+1)
 
     def parse_exercise_to_list(self) -> list:
         """ Returns a list of the exercises separated by symbols
@@ -168,7 +168,7 @@ class ExpressionParser:
          Mathematical Order"""
         operators_classes = self.priorities[priority]
 
-        if priority == HIGHEST_PRIORITY:
+        if priority == HIGHEST_PRIORITY: # Parentheses
             return self.find_parentheses_by_order()
 
         for index, element in enumerate(self.parsed_exercise):
@@ -182,11 +182,11 @@ class ExpressionParser:
         last_left_parentheses = None
         last_right_parentheses = None
         for index, element in enumerate(self.parsed_exercise):
-            if element == LeftParentheses:
+            if type(element) == LeftParentheses:
                 last_left_parentheses = index
                 continue
 
-            if element == RightParentheses:
+            if type(element) == RightParentheses:
                 if last_left_parentheses is not None:
                     last_right_parentheses = index
                     return last_left_parentheses, last_right_parentheses

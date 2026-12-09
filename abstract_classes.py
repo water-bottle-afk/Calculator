@@ -21,7 +21,7 @@ class ExpressionElement(ABC):
         ...
 
     @abstractmethod
-    def __str__(self) -> str:
+    def __repr__(self) -> str:
         """ A string representation of the expression. """
         ...
 
@@ -67,7 +67,8 @@ class BinaryOperator(Operator):
     def has_all_elements(self):
         return self.expression_1 is not None and self.expression_2 is not None
 
-    def __str__(self) -> str:
+    @override
+    def __repr__(self) -> str:
         """ A string representation. """
         return f"({self.expression_1} {self.operator_symbol} {self.expression_2})"
 
@@ -95,7 +96,7 @@ class UnaryOperator(Operator):
     def has_all_elements(self):
         return self.expression is not None
 
-    def __str__(self) -> str:
+    def __repr__(self) -> str:
         """ A string representation. """
         ...
 
@@ -116,7 +117,7 @@ class RightUnaryOperator(UnaryOperator):
     relative_expression_indexes = (-1,)
 
     @override
-    def __str__(self):
+    def __repr__(self):
         """ A string representation. """
         return f"({self.expression} {self.operator_symbol})"
 
@@ -130,6 +131,6 @@ class LeftUnaryOperator(UnaryOperator):
     relative_expression_indexes = (1,)
 
     @override
-    def __str__(self):
+    def __repr__(self):
         """ A string representation. """
         return f"({self.operator_symbol} {self.expression})"
