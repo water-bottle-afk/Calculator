@@ -62,3 +62,10 @@ class SumDigitsOfANegativeNumber(Exception):
 
     def __str__(self) -> str:
         f"""Cannot Sum the digits of a negative number!"""
+
+class OperandError(Exception):
+    def __init__(self, operand: str = ""):
+        self.operand = operand
+
+    def __str__(self) -> str:
+        f"""Cannot numberize {self.operand}!"""

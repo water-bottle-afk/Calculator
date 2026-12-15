@@ -65,7 +65,10 @@ class ExpressionParser:
             while not operator.has_all_elements():
                 left_elements_popped = 0  #
                 for relative_index in operator_relative_indexes:
-                    popped_element = self.parsed_exercise.pop(operator_index - left_elements_popped + relative_index)
+
+                    index_to_pop = operator_index - left_elements_popped + relative_index
+                    if index_to_pop < 0: raise InvalidExpressionError
+                    popped_element = self.parsed_exercise.pop(index_to_pop)
                     operator.add_expression(popped_element)
                     if relative_index < 0:
                         left_elements_popped += 1

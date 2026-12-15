@@ -28,9 +28,7 @@ class Operand(ExpressionElement):
         try:
             return float(buffer)
         except ValueError:
-            print(f"Value error! The Exercise must contain numbers and symbols only!"
-                  f" tried to numberize {buffer}", file=calc_stderr)
-            exit(1)  # TODO: add error/Exception/exit values
+            raise OperandError(buffer)
 
     def evaluate(self) -> int | float:
         """ :returns the value of the number. """
