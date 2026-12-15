@@ -2,8 +2,7 @@ __author__ = "Nadav"
 
 from typing import override
 
-from abstract_classes import (BinaryOperator, RightUnaryOperator,
-                              LeftUnaryOperator, ExpressionElement, UnaryOperator)
+from abstract_classes import *
 from calc_config import *
 from exceptions import *
 
@@ -15,22 +14,9 @@ class Operand(ExpressionElement):
     """
 
     def __init__(self, number: str):
-        # A number could be int, float, etc.
-        self.number = Operand.parse_from_str_to_number(number)
+        self.number = Number(number).evaluate()
 
-    @staticmethod
-    def parse_from_str_to_number(buffer: str) -> int | float | None:
-        try:
-            return int(buffer)
-        except ValueError:
-            pass
-
-        try:
-            return float(buffer)
-        except ValueError:
-            raise OperandError(buffer)
-
-    def evaluate(self) -> int | float:
+    def evaluate(self):
         """ :returns the value of the number. """
         return self.number
 
@@ -195,6 +181,8 @@ class Power(BinaryOperator):
     def __init__(self):
         super().__init__(POWER_SYMBOL, POWER_PRIORITY)
 
+    scanning_is_left_to_right = False
+
     @override
     def evaluate(self):
         """ Returns the evaluation of this operator """
@@ -250,7 +238,7 @@ class UnaryMinus(LeftUnaryOperator):
         return self.expression.evaluate() * (-1)
 
     def __repr__(self):
-        return "MINUS Sign"
+        return "Unary MINUS"
 
 
 class MinusSign(LeftUnaryOperator):

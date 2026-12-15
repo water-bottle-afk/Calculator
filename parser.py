@@ -1,6 +1,5 @@
 __author__ = "Nadav"
 
-import sys
 from typing import Tuple
 
 from abstract_classes import ExpressionElement, Operator, UnaryOperator
@@ -18,6 +17,7 @@ class ExpressionParser:
     """
 
     def __init__(self, exercise: str = "", parsed_exercise=None):
+        self.separated = None
         self.exercise = exercise
         self.parsed_exercise = parsed_exercise if parsed_exercise else []
 
@@ -28,9 +28,17 @@ class ExpressionParser:
 
     def parse_to_expression(self) -> ExpressionElement:
         """ Modifies the parsed expression into one element expression """
+        if len(self.parsed_exercise) == 0:
+            raise InvalidExpressionError
+
+        if len(self.parsed_exercise) == 1:
+            if issubclass(type(self.parsed_exercise[0]), Operator):
+                raise InvalidExpressionError
+            else:
+                return self.parsed_exercise[0]
 
         while len(self.parsed_exercise) > 1:
-            index_of_operator, index_of_right_parentheses = self.find_highest_priority_operator()
+            index_of_operator, index_of_right_parentheses = self.find_next_operator()
             if index_of_operator is None:
                 raise InvalidExpressionError('No operator found')
 
@@ -75,6 +83,10 @@ class ExpressionParser:
             return
         except IndexError:
             raise InvalidExpressionError
+        except AttributeError:
+            raise MissingOperandError(operator.operator_symbol)
+        except Exception:
+            raise Exception
 
     def put_parentheses_operator(self, parentheses_operator: Parentheses, index_of_left_parentheses: int,
                                  index_of_right_parentheses: int):
@@ -87,7 +99,7 @@ class ExpressionParser:
         """ Returns a list of the exercises separated by symbols
             for example: 3+5*2 will result
             [Operand(3), Add, Operand(5), Multiply, Operand(2)]"""
-
+        self.check_sequence_of_two_tilde()  # checking tilde after tilde
         buffer = ''
         self.separated = []
         symbols = self.all_symbols
@@ -98,15 +110,15 @@ class ExpressionParser:
                 buffer += ch
             else:
                 if buffer != '':
-                    self.separated.append(Operand(buffer))
-                    index_in_separated_list+=1
+                    self.separated.append(Operand(Number(buffer).evaluate()))
+                    index_in_separated_list += 1
                     buffer = ''
 
                 self.separated.append(self.get_operator_class_by_symbol(ch, index_in_separated_list)())
-                index_in_separated_list+=1
+                index_in_separated_list += 1
 
         if buffer != '':
-            self.separated.append(Operand(buffer))
+            self.separated.append(Operand(Number(buffer).evaluate()))
 
         self.parsed_exercise = self.separated
 
@@ -120,7 +132,7 @@ class ExpressionParser:
         if len(classes) == 1:
             return classes[0]
 
-        if Subtract in classes or UnaryMinus in classes or MinusSign:
+        if Subtract in classes or UnaryMinus in classes or MinusSign in classes:
             return self.get_minus_class(index)
 
         return None
@@ -142,13 +154,15 @@ class ExpressionParser:
             return Subtract
         # MinusSign if before there's an Operator
         if (type(self.separated[index - 1]) in [operator_cls for operator_cls
-                    in operators_symbols if operator_cls not in (RightParentheses, LeftParentheses,UnaryMinus)]):
+                                                in operators_symbols if
+                                                operator_cls not in (RightParentheses, LeftParentheses, UnaryMinus)]):
             return MinusSign
 
         return Subtract
 
-    def find_highest_priority_operator(self):
-        """ Returns the index of the highest priority symbol in exercise """
+    def find_next_operator(self):
+        """ Returns the index of the highest priority symbol in exercise
+            """
         priority_values = sorted(list(self.priorities.keys()), reverse=True)
 
         for priority in priority_values:  # From the highest priority to lowest
@@ -166,11 +180,25 @@ class ExpressionParser:
         if priority == HIGHEST_PRIORITY:  # Parentheses
             return self.find_parentheses_by_order()
 
-        for index, element in enumerate(self.parsed_exercise):
-            for operator in operators_classes:
-                if type(element) == operator and not element.has_all_elements():
-                    return index, None
+        # setting the scanning of the list from rtl ot ltr for each cls
+        return self.get_actual_index(operators_classes)
 
+    def get_actual_index(self, operator_classes):
+        """ Get the actual index in the exercise of the next operator by priority"""
+        for operator_cls in operator_classes:
+            is_left_to_right = operator_cls.scanning_is_left_to_right
+            if is_left_to_right:
+                enumerate_obj = enumerate(self.parsed_exercise)
+            else:
+                enumerate_obj = enumerate(self.parsed_exercise[::-1])
+
+            for index, element in enumerate_obj:
+                for operator in operator_classes:
+                    if issubclass(type(element), operator) and not element.has_all_elements():
+                        if is_left_to_right:
+                            return index, None
+                        else:
+                            return len(self.parsed_exercise) - 1 - index, None  # starting from the end
         return None, None
 
     def find_parentheses_by_order(self):
@@ -193,3 +221,21 @@ class ExpressionParser:
             raise ParenthesesError("RIGHT parentheses is missing!")
 
         return None, None
+
+    def check_sequence_of_two_tilde(self):
+        """ check whether a sequence of two tilde exists """
+
+        index_of_first_tilde = self.exercise.find(TILDE_SYMBOL)
+        after_tilde = True
+        if index_of_first_tilde == -1:
+            return
+
+        for i in range(index_of_first_tilde + 1, len(self.exercise)):
+            if self.exercise[i] == RIGHT_PARENTHESIS_SYMBOL or self.exercise[i] == LEFT_PARENTHESIS_SYMBOL:
+                after_tilde = False
+
+            if self.exercise[i] == TILDE_SYMBOL:
+                if after_tilde:
+                    raise TildeAfterTidleException
+                else:
+                    after_tilde = True

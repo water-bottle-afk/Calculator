@@ -18,21 +18,18 @@ class Calculator:
                  stdin=calc_stdin,
                  stdout=calc_stdout,
                  stderr=calc_stderr):
-
-        self.exercise = exercise
+        self.exercise = exercise.strip().replace(" ", "").replace("\n", "").replace("\t", "")
+        self.stdin = stdin
+        self.stdout = stdout
+        self.stderr = stderr
         self.stdin = stdin
         self.stdout = stdout
         self.stderr = stderr
         self.parser = ExpressionParser(self.exercise)
-        try:
-            self.parser.parse_exercise_to_list()
-            self.expression = self.parser.parse_to_expression()
-        except IndexError:
-            raise InvalidExpressionError('There is an empty expression.')
-        except Exception as e:
-            raise InvalidExpressionError(str(e))
 
+        #BOTH RAISE EXCEPTION
+        self.parser.parse_exercise_to_list()
+        self.expression = self.parser.parse_to_expression()
 
     def calculate(self):
         return round(self.expression.evaluate(), ROUNDING_FLOAT_DIGITS)
-
