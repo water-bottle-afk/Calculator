@@ -74,11 +74,11 @@ class ExpressionParser:
             raise InvalidExpressionError
 
     def put_parentheses_operator(self, parentheses_operator: Parentheses, index_of_left_parentheses: int,
-                                   index_of_right_parentheses: int):
+                                 index_of_right_parentheses: int):
         """ Puts the parentheses expression element in the separated list and remove the previous expression """
         self.parsed_exercise[index_of_left_parentheses] = parentheses_operator
         for index_to_remove in range(index_of_left_parentheses + 1, index_of_right_parentheses + 1):
-            self.parsed_exercise.pop(index_of_left_parentheses+1)
+            self.parsed_exercise.pop(index_of_left_parentheses + 1)
 
     def parse_exercise_to_list(self) -> list:
         """ Returns a list of the exercises separated by symbols
@@ -86,23 +86,26 @@ class ExpressionParser:
             [Operand(3), Add, Operand(5), Multiply, Operand(2)]"""
 
         buffer = ''
-        separated = []
+        self.separated = []
         symbols = self.all_symbols
-
+        index_in_separated_list = 0
         for index, ch in enumerate(self.exercise):
+
             if ch not in symbols:
                 buffer += ch
             else:
                 if buffer != '':
-                    separated.append(Operand(buffer))
+                    self.separated.append(Operand(buffer))
+                    index_in_separated_list+=1
                     buffer = ''
 
-                separated.append(self.get_operator_class_by_symbol(ch, index)())
+                self.separated.append(self.get_operator_class_by_symbol(ch, index_in_separated_list)())
+                index_in_separated_list+=1
 
         if buffer != '':
-            separated.append(Operand(buffer))
+            self.separated.append(Operand(buffer))
 
-        self.parsed_exercise = separated
+        self.parsed_exercise = self.separated
 
     def get_operator_class_by_symbol(self, symbol: str, index: int) -> Operator:
         classes = [cls for cls in self.operators_symbols.keys() if
@@ -114,18 +117,32 @@ class ExpressionParser:
         if len(classes) == 1:
             return classes[0]
 
-        if Subtract in classes or Minus in classes:
-
-            if self.exercise[index - 1] in self.operators_symbols.values() and \
-                    self.exercise[index - 1] != RIGHT_PARENTHESIS_SYMBOL:
-                return Minus
-
-            if index == 0:  # '-' in the beginning is a Minus
-                return Minus
-
-            return Subtract
+        if Subtract in classes or UnaryMinus in classes or MinusSign:
+            return self.get_minus_class(index)
 
         return None
+
+    def get_minus_class(self, index):
+        """ Returns the minus class based on the parsed list.
+        :param index: the index of the current operator"""
+
+        if index == 0:  # minus in the beginning is an UnaryMinus
+            return UnaryMinus
+
+        if type(self.separated[index - 1]) is UnaryMinus:
+            return UnaryMinus
+
+        if type(self.separated[index - 1]) is LeftParentheses:
+            return UnaryMinus
+
+        if type(self.separated[index - 1]) is Operand:
+            return Subtract
+        # MinusSign if before there's an Operator
+        if (type(self.separated[index - 1]) in [operator_cls for operator_cls
+                    in operators_symbols if operator_cls not in (RightParentheses, LeftParentheses,UnaryMinus)]):
+            return MinusSign
+
+        return Subtract
 
     def find_highest_priority_operator(self):
         """ Returns the index of the highest priority symbol in exercise """
@@ -143,7 +160,7 @@ class ExpressionParser:
          Mathematical Order"""
         operators_classes = self.priorities[priority]
 
-        if priority == HIGHEST_PRIORITY: # Parentheses
+        if priority == HIGHEST_PRIORITY:  # Parentheses
             return self.find_parentheses_by_order()
 
         for index, element in enumerate(self.parsed_exercise):

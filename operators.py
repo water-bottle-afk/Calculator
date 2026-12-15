@@ -240,23 +240,41 @@ class Average(BinaryOperator):
         return (self.expression_1.evaluate() + self.expression_2.evaluate()) / 2
 
 
-class Minus(LeftUnaryOperator):
+class UnaryMinus(LeftUnaryOperator):
     """ A MinusSign operator."""
 
     def __init__(self):
-        super().__init__(MINUS_SYMBOL, MINUS_PRIORITY)
+        super().__init__(UNARY_MINUS_SYMBOL, UNARY_MINUS_PRIORITY)
 
     @override
     def evaluate(self):
         """ Returns the evaluation of this operator """
         return self.expression.evaluate() * (-1)
 
+    def __repr__(self):
+        return "MINUS Sign"
+
+
+class MinusSign(LeftUnaryOperator):
+    """ A MinusSign operator."""
+
+    def __init__(self):
+        super().__init__(MINUS_SIGN_SYMBOL, MINUS_SIGN_PRIORITY)
+
+    @override
+    def evaluate(self):
+        """ Returns the evaluation of this operator """
+        return self.expression.evaluate() * (-1)
+
+    def __repr__(self):
+        return "MINUS Sign"
+
 
 class SumDigits(RightUnaryOperator):
     """ A SumDigits operator."""
 
     def __init__(self):
-        super().__init__(MINUS_SYMBOL, MINUS_PRIORITY)
+        super().__init__(SUM_DIGITS_SYMBOL, SUM_DIGITS_PRIORITY)
 
     @override
     def evaluate(self):
@@ -301,7 +319,8 @@ operators_symbols = {
     Average: AVERAGE_SYMBOL,
     Min: MIN_SYMBOL,
     Max: MAX_SYMBOL,
-    Minus: MINUS_SYMBOL,
+    MinusSign: MINUS_SIGN_SYMBOL,
+    UnaryMinus: UNARY_MINUS_SYMBOL,
     RightParentheses: RIGHT_PARENTHESIS_SYMBOL,
     LeftParentheses: LEFT_PARENTHESIS_SYMBOL,
     SumDigits: SUM_DIGITS_SYMBOL,
@@ -309,11 +328,12 @@ operators_symbols = {
 
 priorities = {
     8: [RightParentheses, LeftParentheses],
-    7: [Minus],
+    7: [MinusSign],
     6: [Factorial, Tilde, SumDigits],
     5: [Average, Min, Max],
     4: [Modulo],
     3: [Power],
+    2.5: [UnaryMinus],
     2: [Multiply, Divide],
     1: [Add, Subtract],
 }

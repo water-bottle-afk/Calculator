@@ -2,7 +2,7 @@ __author__ = "Nadav"
 
 """ A module for the calculator. """
 
-from calc_config import calc_stdin, calc_stdout, calc_stderr
+from calc_config import calc_stdin, calc_stdout, calc_stderr, ROUNDING_FLOAT_DIGITS
 from parser import ExpressionParser
 from exceptions import *
 
@@ -34,5 +34,5 @@ class Calculator:
 
 
     def calculate(self):
-        return self.expression.evaluate()
+        return round(self.expression.evaluate(), ROUNDING_FLOAT_DIGITS)
 
