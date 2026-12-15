@@ -21,33 +21,8 @@ class ExpressionParser:
         self.exercise = exercise
         self.parsed_exercise = parsed_exercise if parsed_exercise else []
 
-        self.operators_symbols = {
-            Add: ADD_SYMBOL,
-            Subtract: SUBTRACT_SYMBOL,
-            Multiply: MULTIPLY_SYMBOL,
-            Divide: DIVIDE_SYMBOL,
-            Factorial: FACTORIAL_SYMBOL,
-            Tilde: TILDE_SYMBOL,
-            Modulo: MODULO_SYMBOL,
-            Power: POWER_SYMBOL,
-            Average: AVERAGE_SYMBOL,
-            Min: MIN_SYMBOL,
-            Max: MAX_SYMBOL,
-            Minus: MINUS_SYMBOL,
-            RightParentheses: RIGHT_PARENTHESIS_SYMBOL,
-            LeftParentheses: LEFT_PARENTHESIS_SYMBOL,
-        }
-
-        self.priorities = {
-            8: [RightParentheses, LeftParentheses],
-            7: [Minus],
-            6: [Factorial, Tilde],
-            5: [Average, Min, Max],
-            4: [Modulo],
-            3: [Power],
-            2: [Multiply, Divide],
-            1: [Add, Subtract],
-        }
+        self.operators_symbols = operators_symbols
+        self.priorities = priorities
 
         self.all_symbols = self.operators_symbols.values()
 
