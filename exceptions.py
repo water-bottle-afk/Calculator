@@ -55,3 +55,19 @@ class ParenthesesError(Exception):
 
     def __str__(self) -> str:
         f"""An expression with parentheses must contain BOTH right and left parentheses! {self.message}"""
+
+class SumDigitsOfANegativeNumber(Exception):
+    def __init__(self):
+        ...
+
+    def __str__(self) -> str:
+        f"""Cannot Sum the digits of a negative number!"""
+
+
+class NotANumberException(Exception):
+    def __init__(self, number: str = ""):
+        self.number = number
+
+    def __str__(self) -> str:
+        f"""Cannot numberize {self.number}!"""
+
