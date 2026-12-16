@@ -181,7 +181,9 @@ class Power(BinaryOperator):
     def __init__(self):
         super().__init__(POWER_SYMBOL, POWER_PRIORITY)
 
-    scanning_is_left_to_right = False
+    scanning_is_left_to_right = True
+    # In Math, Power is calculated from right to left, but the instructions said otherwise.
+    # To change this behavior, scanning_is_left_to_right must be False
 
     @override
     def evaluate(self):
