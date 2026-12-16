@@ -122,19 +122,22 @@ class Factorial(RightUnaryOperator):
 
     def factorial_evaluate(self) -> int:
         """ Returns the evaluation of this operator """
+        value = None
         try:
-            int(self.expression.evaluate())
+            value = int(self.expression.evaluate())
+            if value != float(self.expression.evaluate()): # value in not an int
+                raise ValueError
         except ValueError:
             raise FactorialOfFloatValue(self.expression.evaluate())
 
         total = 1
-        if self.expression.evaluate() == 0 or self.expression.evaluate() == 1:
+        if value == 0 or value == 1:
             return 1
 
-        if self.expression.evaluate() < 0:
+        if value < 0:
             raise FactorialOfNegativeValue(self.expression.evaluate())
 
-        for i in range(1, self.expression.evaluate() + 1):
+        for i in range(1, value + 1):
             total *= i
 
         return total
@@ -152,6 +155,7 @@ class Tilde(LeftUnaryOperator):
     def set_expression(self, expression: ExpressionElement):
         if isinstance(expression, Tilde):
             raise TildeAfterTidleException
+        super().set_expression(expression)
 
     @override
     def evaluate(self):
@@ -238,6 +242,12 @@ class UnaryMinus(LeftUnaryOperator):
     def evaluate(self):
         """ Returns the evaluation of this operator """
         return self.expression.evaluate() * (-1)
+
+    @override
+    def set_expression(self, expression: ExpressionElement):
+        if isinstance(expression, Tilde):
+            raise TildeAfterUnaryMinusException
+        super().set_expression(expression)
 
     def __repr__(self):
         return "Unary MINUS"

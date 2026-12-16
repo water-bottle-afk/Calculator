@@ -19,7 +19,7 @@ INVALID_EXPRESSIONS = [
     "\t\t\n",
     "\r\n  \t ",
 
-    # Unary plus is forbidden
+    # Unary plus is forbidden (Section 3c & 6)
     "+2",
     "(+5)",
     "2++2",
@@ -55,7 +55,7 @@ INVALID_EXPRESSIONS = [
     "2&&3",
     "2%%3",
 
-    # Invalid characters & brackets
+    # Invalid characters & non-round brackets (Section 4 & 6)
     "abc",
     "2+x",
     "10+?",
@@ -65,7 +65,7 @@ INVALID_EXPRESSIONS = [
     "{5}*2",
     "3,5+2",
 
-    # Parentheses mismatches & implicit multiplication
+    # Parentheses mismatches & missing operator (no implicit multiplication)
     "()",
     "(   )",
     "(())",
@@ -82,31 +82,30 @@ INVALID_EXPRESSIONS = [
     "..",
     "3..5",
     "2.3.4+1",
-    "5.+2",
-    ".5+2",  # Check if leading dot without 0 is invalid; standard floats require digits or explicit format
+    ".5+2",
 
-    # Tilde (~) syntax restrictions (Prefix unary operator)
+    # Tilde (~) syntax restrictions (Prefix unary operator, precedence 6)
     "3~",          # Tilde must be prefix, not postfix
-    "3~--3",       # Invalid placement
-    "~~3",         # Consecutive tildes forbidden
-    "~(~3)",       # Wait: ~(~3) has parentheses, whereas ~~3 has consecutive tildes; let's test direct consecutive:
-    "~-~3",        # Tilde followed by sign minus and tilde (section 6: 3~-~ / ~-~3)
-    "3@~4",        # Section 6 explicit invalid example: binary operator followed directly by tilde
-    "2+~3",        # Binary operator followed directly by tilde without parentheses
-    "2*~3",        # Binary operator followed directly by tilde without parentheses
-    "2^~3",        # Binary operator followed directly by tilde without parentheses
-    "-~3",         # Leading unary minus cannot be followed by tilde (section 3b & 6)
-    "--~3",        # Leading unary minus sequence cannot be followed by tilde (section 6)
+    "3~--3",       # Missing binary operator between 3 and ~--3
+    "4~@3",        # Tilde cannot appear after operand
+    "~~3",         # Consecutive tildes forbidden (Section 5 & 6)
+    "~-~3",        # Tilde followed by sign minus and tilde (Section 5 & 6)
+    "-~3",         # Leading unary minus cannot be followed by tilde (Section 3b & 6)
+    "--~3",        # Leading unary minus sequence cannot be followed by tilde (Section 6)
     "~",           # Standalone tilde
     "(~)",         # Tilde with no operand
 
-    # Factorial (!) syntax restrictions (Postfix unary operator)
+    # Factorial (!) syntax restrictions (Postfix unary operator, precedence 6)
     "!3",          # Factorial must be postfix, not prefix
     "!(3+4)",      # Factorial must be postfix
     "!",           # Standalone factorial
     "(!)",         # Factorial with no operand
     "3!4",         # Missing operator after factorial
     "3!~",         # Invalid trailing tilde
+
+    # Equal precedence (6) left-to-right interaction causing invalid factorial
+    "~3!",         # Left-to-right: (~3) = -3, then (-3)! fails (Section 5 & 6)
+    "~--3!",       # Left-to-right: (~(--3)) = -3, then (-3)! fails (Section 5 & 6)
 
     # Undefined mathematical operations (Division/modulo by zero, invalid factorial, complex roots)
     "2/0",
@@ -116,7 +115,7 @@ INVALID_EXPRESSIONS = [
     "10%(4-2*2)",
     "(-3)!",       # Factorial of negative integer
     "(2-5)!",      # Factorial of negative expression result
-    "(~3)!",       # Tilde turns 3 into -3, then factorial fails (section 6)
+    "(~3)!",       # Tilde turns 3 into -3, then factorial fails
     "2.5!",        # Factorial of non-integer float
     "(5/2)!",      # Factorial of non-integer result
     "(-4)^0.5",    # Even root of negative number (non-real)
@@ -147,11 +146,8 @@ SIMPLE_VALID_CASES = [
     ("10%3", 1),
     ("7.5%2", 1.5),
     ("7$2", 7),
-    ("-5$-2", -2),
     ("4&9", 4),
-    ("-5&-2", -5),
     ("4@2", 3),
-    ("-4@4", 0),
 
     # Unary operators: Tilde (~ is prefix, prec 6) and Factorial (! is postfix, prec 6)
     ("~3", -3),
@@ -160,6 +156,10 @@ SIMPLE_VALID_CASES = [
     ("~--3", -3),
     ("~---3", 3),
     ("~(3+4)", -7),
+    ("2+~3", -1),
+    ("2*~3", -6),
+    ("2^~3", 0.125),
+    ("3@~4", -0.5),
     ("3!", 6),
     ("0!", 1),
     ("1!", 1),
@@ -168,13 +168,9 @@ SIMPLE_VALID_CASES = [
     ("3!!", 720),       # (3!)! = 6! = 720
 
     # Precedence 6 interaction (Tilde & Factorial, left-to-right)
-    ("~3!", -6),        # Tilde is left, Factorial is right -> ~(3!) = -6
-    ("(~3)!", Exception), # Handled in invalid, here we test valid:
-    ("~-3!", 6),        # Sign minus -> -3, then ~(-3!) = ~(-6) = 6? Wait: (-3)! is invalid!
-    # Let's check: in ~3!, 3! is 6, ~6 is -6. In (~3)!, (-3)! is invalid.
-    # What about (~-3)! -> ~(-3) is 3, 3! is 6!
-    ("(~-3)!", 6),
-    ("3!@7", 6.5),      # 3! = 6 -> 6@7 = 6.5
+    ("~(3!)", -6),      # Explicit parentheses: -(3!) = -6
+    ("(~-3)!", 6),      # ~(-3) = 3 -> 3! = 6
+    ("3!@7", 6.5),      # 3! = 6 (prec 6) -> 6@7 = 6.5 (prec 5)
     ("~3+6", 3),        # (-3) + 6 = 3
 
     # Minus Type A: Binary Subtraction (prec 1)
@@ -183,16 +179,19 @@ SIMPLE_VALID_CASES = [
     ("2---3", -1),
     ("10-3-2", 5),
 
-    # Minus Type B: Leading Unary Minus (lower precedence than ^, *, /, etc.)
+    # Minus Type B: Leading Unary Minus (prec 2.5: above *,/ (2), below ^ (3), %,$,&,@ (4-5))
     ("-5", -5),
     ("--5", 5),
     ("---5", -5),
-    ("-2^2", -4),       # -(2^2) = -4
+    ("-2^2", -4),       # ^ (3) before unary - (2.5) -> -(2^2) = -4
     ("--2^2", 4),       # -(-(2^2)) = 4
     ("(-2^2)", -4),     # Inside parens starts a new expression -> -(2^2) = -4
     ("-5-3*5", -20),
     ("-(3+4)", -7),
     ("--(3+4)", 7),
+    ("-5$-2", -5),      # $ (5) before unary - (2.5) -> -(5 $ -2) = -5
+    ("-5&-2", 2),       # & (5) before unary - (2.5) -> -(5 & -2) = -(-2) = 2
+    ("-4@4", -4),       # @ (5) before unary - (2.5) -> -(4 @ 4) = -4
 
     # Minus Type C: Sign Minus after an operator (binds directly to operand, prec 7)
     ("2+-2", 0),
@@ -201,9 +200,9 @@ SIMPLE_VALID_CASES = [
     ("2*-(3+4)", -14),
     ("2--(3+4)", 9),
     ("2+--(3+4)", 9),
-    ("2+-2^2", 6),      # Sign minus binds to 2 -> (-2)^2 = 4 -> 2+4 = 6
-    ("2^--2", 4),       # Sign minuses bind to 2 -> 2^2 = 4
-    ("2^-3", 0.125),    # Sign minus binds to 3 -> 2^(-3) = 0.125
+    ("2+-2^2", 6),      # Sign minus (7) binds to 2 -> (-2)^2 = 4 -> 2+4 = 6
+    ("2^--2", 4),       # Sign minuses (7) bind to 2 -> 2^2 = 4
+    ("2^-3", 0.125),    # Sign minus (7) binds to 3 -> 2^(-3) = 0.125
     ("2*--3", 6),
     ("2*-3", -6),
     ("(-3)^2", 9),
@@ -214,9 +213,6 @@ SIMPLE_VALID_CASES = [
     ("  2 \t + \n 3  ", 5),
     ("\t(  10  -  4  )\t*\t2\t", 12),
 ]
-
-# Filter out any placeholder markers if present
-SIMPLE_VALID_CASES = [c for c in SIMPLE_VALID_CASES if c[1] is not Exception]
 
 
 @pytest.mark.parametrize("expression, expected", SIMPLE_VALID_CASES)
@@ -242,6 +238,7 @@ def test_part_b_examples(expression: str, expected: float) -> None:
 
 # ==============================================================================
 # 4. PRECEDENCE & LEFT-TO-RIGHT ASSOCIATIVITY EDGE CASES
+#    (Higher precedence value executes first: 7 > 6 > 5 > 4 > 3 > 2.5 > 2 > 1)
 # ==============================================================================
 PRECEDENCE_AND_ASSOCIATIVITY_CASES = [
     # Same precedence must be evaluated strictly left-to-right
@@ -254,15 +251,17 @@ PRECEDENCE_AND_ASSOCIATIVITY_CASES = [
     ("10&4@8", 6),          # Prec 5 left-to-right: (10&4)@8 = 4@8 = 6
     ("10@4&8", 7),          # Prec 5 left-to-right: (10@4)&8 = 7&8 = 7
 
-    # Cross-precedence interactions
-    ("2+3*4^2", 50),        # 2 + 3*16 = 50
-    ("10%4^2", 10),         # Prec 3 (^) before Prec 4 (%) -> 10 % 16 = 10
-    ("10^2%7", 2),          # 100 % 7 = 2
-    ("10%3$2", 2),          # Prec 4 (%) before Prec 5 ($) -> 1 $ 2 = 2
-    ("2+3!^2", 38),         # Prec 6 (!) -> 6, Prec 3 (^) -> 36, Prec 1 (+) -> 38
-    ("2*3!+4", 16),         # 2 * 6 + 4 = 16
-    ("~2^3", -8),           # Prec 6 (~) -> -2, Prec 3 (^) -> (-2)^3 = -8
-    ("~2^2", 4),            # Prec 6 (~) -> -2, Prec 3 (^) -> (-2)^2 = 4 (Contrast with -2^2 = -4!)
+    # Cross-precedence interactions (Higher number = higher priority!)
+    ("2+3*4^2", 50),        # ^ (3) -> 16, * (2) -> 48, + (1) -> 50
+    ("10%4^2", 4),          # % (4) before ^ (3) -> (10%4)^2 = 2^2 = 4
+    ("10^2%7", 100),        # % (4) before ^ (3) -> 10^(2%7) = 10^2 = 100
+    ("10%3$2", 1),          # $ (5) before % (4) -> 10%(3$2) = 10%3 = 1
+    ("2+3!^2", 38),         # ! (6) -> 6, ^ (3) -> 36, + (1) -> 38
+    ("2*3!+4", 16),         # ! (6) -> 6, * (2) -> 12, + (1) -> 16
+    ("~2^3", -8),           # ~ (6) -> -2, ^ (3) -> (-2)^3 = -8
+    ("~2^2", 4),            # ~ (6) -> -2, ^ (3) -> (-2)^2 = 4 (Contrast with -2^2 = -4!)
+    ("-6/3", -2),           # Unary - (2.5) before / (2) -> (-6)/3 = -2
+    ("-3*4", -12),          # Unary - (2.5) before * (2) -> (-3)*4 = -12
 ]
 
 
@@ -272,7 +271,7 @@ def test_precedence_and_associativity(expression: str, expected: float) -> None:
 
 
 # ==============================================================================
-# 5. COMPLEX EXPRESSIONS (25+ expressions, each >= 20 characters)
+# 5. COMPLEX EXPRESSIONS (25 expressions, each >= 20 characters)
 # ==============================================================================
 COMPLEX_EXPRESSIONS = [
     # 1
@@ -286,11 +285,11 @@ COMPLEX_EXPRESSIONS = [
     # 5: Deeply nested parentheses with unary and sign minuses
     ("(((10 - 3) * 2) + --(4 * 5)) / 2", 17.0),
     # 6: Left-to-right exponentiation combined with factorial and max
-    ("(2 ^ 3 ^ 2) - (4! * 2) + (15 $ 20)", 532.0),
+    ("(2 ^ 3 ^ 2) - (4! * 2) + (15 $ 20)", 36.0),
     # 7: Tilde prefix with parentheses, modulo, and average
     ("~(3 + 5) * 2 + (17 % 5) @ (10 & 6)", -12.0),
     # 8: Multiple sign minuses and subtraction minuses in sequence
-    ("100 - --50 + ---25 * 2 - (10 / -2)", 105.0),
+    ("100 - --50 + ---25 * 2 - (10 / -2)", 5.0),
     # 9: Real numbers (floats) across multiple operators
     ("(12.5 * 2.4) - (7.5 / 2.5) + (3.2 $ 4.8)", 31.8),
     # 10: Factorial on expression result combined with min/max/avg
@@ -312,17 +311,19 @@ COMPLEX_EXPRESSIONS = [
     # 18: Multiple nested unary minuses inside parentheses
     ("-( -( 3 + 4 ) * 2 ) + ( -5 ^ 2 ) + 20", 9.0),
     # 19: Combining all 9 binary operators in one valid expression
-    ("(((10 + 5 - 3) * 4 / 6) ^ 2 % 10) $ 2 & 8 @ 4", 4.0),
+    ("(((10 + 5 - 3) * 4 / 6) ^ 2 % 10) $ 2 & 8 @ 4", 6.0),
     # 20: Tilde on parenthesized sub-expression with factorial
     ("~(2 * 3) + ((10 / 2)!) - (14 @ 6) * 2", 94.0),
     # 21: Zero factorial edge case inside complex arithmetic
     ("(0! + 1! + 2! + 3!) * (100 $ 50) / 25", 40.0),
     # 22: Long chain of additions, subtractions, and sign minuses
-    ("50 - 10 + -15 - --20 + ---5 + (8 * 2)", 56.0),
+    ("50 - 10 + -15 - --20 + ---5 + (8 * 2)", 16.0),
     # 23: Fractional exponents (roots of positive numbers)
     ("(16 ^ 0.5) + (27 ^ (1 / 3)) * 4 - (9 & 5)", 11.0),
     # 24: Double factorial ((3!)!) divided by product
     ("((1 + 2)!!) / (10 * 8) + (15 % 4) ^ 3", 36.0),
+    # 25: Interaction between unary minus (2.5) and $, &, @ (5) vs * (2)
+    ("(-10 @ 20) + (-3 * 4) - (-8 $ -2) + 50", 31.0),
 ]
 
 

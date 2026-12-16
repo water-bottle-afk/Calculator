@@ -12,24 +12,33 @@ from exceptions import NotANumberException
 class Number:
     """ A class for representing a number. """
 
-    def __init__(self, number):
+    def __init__(self, number:str):
         self.type = None
+        self.number = None
+        # potential support for Hex, Binary, etc.
 
         try:
-            if int(number) == float(number):
-                self.number = int(number)
-                self.type = int
-
-            elif float(number) == float(number):
-                self.number = float(number)
-                self.type = float
-
-            else:
+            self.set_as_int(number)
+        except ValueError:
+            try:
+                self.set_as_float(number)
+            except ValueError:
                 raise NotANumberException(number)
+
         except:
             raise NotANumberException(number)
 
-        # potential support for Hex, Binary, etc.
+    def set_as_int(self, number):
+        if int(number) == float(number):
+            self.number = int(number)
+            self.type = int
+        else: raise ValueError
+
+    def set_as_float(self, number):
+        if str(number)[-1] == '.' or str(number)[0] == '.' : # float number must not start or end with a dot.
+            raise ValueError
+        self.number = float(number)
+        self.type = float
 
     def evaluate(self):
         return self.number
@@ -134,8 +143,7 @@ class UnaryOperator(Operator):
     def add_expression(self, expression: ExpressionElement):
         """ Adds an expression to the operator. """
         if not self.has_all_elements():
-            if self.expression is None:
-                self.expression = expression
+            self.set_expression(expression)
 
 
 class RightUnaryOperator(UnaryOperator):

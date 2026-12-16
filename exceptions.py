@@ -49,6 +49,13 @@ class TildeAfterTidleException(Exception):
     def __str__(self) -> str:
         f"""Cannot Tilde After a Tilde!"""
 
+class TildeAfterUnaryMinusException(Exception):
+    def __init__(self):
+        ...
+
+    def __str__(self) -> str:
+        f"""Cannot Tilde After a Unary Minus!"""
+
 class ParenthesesError(Exception):
     def __init__(self, message: str = ""):
         self.message = message
