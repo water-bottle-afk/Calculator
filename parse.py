@@ -20,19 +20,52 @@ class ExpressionParser:
         self.exercise = exercise
         self.operators_symbols = operators_symbols
         self.priorities = priorities
-
         self.all_symbols = self.operators_symbols.values()
 
-    
+        self.validate_no_missing_operator()
+        self.remove_spaces()
 
+    def validate_no_missing_operator(self):
+        """ Validates that there's no missing operator """
 
+        exercise = self.exercise.strip().replace("\n", " ").replace("\t", " ")
+        seen_operand = False
+        seen_space = False
+        for ch in exercise:
+            if ch == ' ':
+                seen_space = True
+                continue
 
+            if ch in self.operators_symbols:
+                seen_space = False
+                seen_operand = False
+                continue
+
+            if ch == RIGHT_PARENTHESIS_SYMBOL:
+                seen_space = False
+                seen_operand = True
+                continue
+
+            if ch == LEFT_PARENTHESIS_SYMBOL:
+                if seen_operand and seen_space:
+                    raise MissingOperatorError(ch)
+                seen_space = False
+                seen_operand = False
+                continue
+
+            if seen_operand and seen_space:
+                raise MissingOperandError(ch)
+
+            seen_operand = True
+
+    def remove_spaces(self):
+        """ Removes spaces from exercise """
+        self.exercise = self.exercise.strip().replace(" ", "").replace("\n", "").replace("\t", "")
 
     def parse_exercise_to_list(self) -> list[ExpressionElement]:
         """ Returns a list of the exercises separated by symbols
             for example: 3+5*2 will result
             [Operand(3), Add, Operand(5), Multiply, Operand(2)]"""
-        self.check_sequence_of_two_tilde()  # checking tilde after tilde
         buffer = ''
         self.separated = []
         symbols = self.all_symbols
@@ -103,8 +136,11 @@ class ExpressionEvaluator:
 
     def __init__(self, parsed_exercise: list[ExpressionElement]):
         self.parsed_exercise = parsed_exercise
-    
-    
+
+        self.operators_symbols = operators_symbols
+        self.priorities = priorities
+        self.all_symbols = self.operators_symbols.values()
+
     def evaluate_parsed_list(self):
         """ Modifies the parsed expression into one element expression, and returns its value """
         if len(self.parsed_exercise) == 0:
@@ -114,7 +150,7 @@ class ExpressionEvaluator:
             if issubclass(type(self.parsed_exercise[0]), Operator):
                 raise InvalidExpressionError
             else:
-                return self.parsed_exercise[0]
+                return self.parsed_exercise[0].evaluate()
 
         while len(self.parsed_exercise) > 1:
             index_of_operator, index_of_right_parentheses = self.find_next_operator()
@@ -124,7 +160,10 @@ class ExpressionEvaluator:
             # update list
             self.set_operands_into_operator(index_of_operator, index_of_right_parentheses)
 
-        return self.parsed_exercise[0].evaluate()  # only one element
+        try:
+            return self.parsed_exercise[0].evaluate()  # only one element
+        except AttributeError:
+            raise MissingOperandError
 
     def set_operands_into_operator(self, operator_index: int, index_of_right_parentheses=None):
 
@@ -173,8 +212,7 @@ class ExpressionEvaluator:
         self.parsed_exercise[index_of_left_parentheses] = parentheses_operator
         for index_to_remove in range(index_of_left_parentheses + 1, index_of_right_parentheses + 1):
             self.parsed_exercise.pop(index_of_left_parentheses + 1)
-            
-            
+
     def find_next_operator(self):
         """ Returns the index of the highest priority symbol in exercise
             """

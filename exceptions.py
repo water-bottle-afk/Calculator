@@ -20,11 +20,18 @@ class InvalidInput(Exception):
 
 
 class MissingOperandError(Exception):
+    def __init__(self, operator: str = ""):
+        self.operator = operator
+
+    def __str__(self) -> str:
+        return f"""An operand Expected near {self.operator}!"""
+
+class MissingOperatorError(Exception):
     def __init__(self, operand: str = ""):
         self.operand = operand
 
     def __str__(self) -> str:
-        return f"""An operand Expected near {self.operand}!"""
+        return f"""An operator Expected near {self.operand}!"""
 
 
 class FactorialOfNegativeValue(Exception):
