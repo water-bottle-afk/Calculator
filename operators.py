@@ -176,7 +176,7 @@ class Tilde(LeftUnaryOperator):
         For Example: Tilda(3) represents ~3"""
 
     def __init__(self):
-        super().__init__(FACTORIAL_SYMBOL, FACTORIAL_PRIORITY)
+        super().__init__(TILDE_SYMBOL, TILDE_PRIORITY)
 
     @override
     def set_expression(self, expression: ExpressionElement):
