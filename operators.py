@@ -14,8 +14,35 @@ class Operand(ExpressionElement):
     """
 
     def __init__(self, number: str):
-        self.number = Number(number).evaluate()
+        self.type = None
+        self.number = None
+        # potential support for Hex, Binary, etc.
 
+        try:
+            self.set_as_int(number)
+        except ValueError:
+            try:
+                self.set_as_float(number)
+            except ValueError:
+                raise NotANumberException(number)
+
+        except:
+            raise NotANumberException(number)
+
+    def set_as_int(self, number):
+        if int(number) == float(number):
+            self.number = int(number)
+            self.type = int
+        else:
+            raise ValueError
+
+    def set_as_float(self, number):
+        if str(number)[-1] == '.' or str(number)[0] == '.':  # float number must not start or end with a dot.
+            raise ValueError
+        self.number = float(number)
+        self.type = float
+
+    @override
     def evaluate(self):
         """ :returns the value of the number. """
         return self.number

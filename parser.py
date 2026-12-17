@@ -110,7 +110,7 @@ class ExpressionParser:
                 buffer += ch
             else:
                 if buffer != '':
-                    self.separated.append(Operand(Number(buffer).evaluate()))
+                    self.separated.append(Operand(buffer))
                     index_in_separated_list += 1
                     buffer = ''
 
@@ -118,7 +118,7 @@ class ExpressionParser:
                 index_in_separated_list += 1
 
         if buffer != '':
-            self.separated.append(Operand(Number(buffer).evaluate()))
+            self.separated.append(Operand(buffer))
 
         self.parsed_exercise = self.separated
 
