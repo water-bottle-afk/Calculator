@@ -10,24 +10,103 @@ from exceptions import *
 
 class ExpressionParser:
     """
-    A binary expression parser. A binary expression is an expression
-    which can be written with parentheses '()'.
+    An expression parser.
     A class for parsing a string into a binary expression
     For example: '2+3*5' would become Add(2, Multiply(3, 5))
     """
 
-    def __init__(self, exercise: str = "", parsed_exercise=None):
+    def __init__(self, exercise: str = ""):
         self.separated = None
         self.exercise = exercise
-        self.parsed_exercise = parsed_exercise if parsed_exercise else []
-
         self.operators_symbols = operators_symbols
         self.priorities = priorities
 
         self.all_symbols = self.operators_symbols.values()
 
-    def parse_to_expression(self) -> ExpressionElement:
-        """ Modifies the parsed expression into one element expression """
+    
+
+
+
+
+    def parse_exercise_to_list(self) -> list[ExpressionElement]:
+        """ Returns a list of the exercises separated by symbols
+            for example: 3+5*2 will result
+            [Operand(3), Add, Operand(5), Multiply, Operand(2)]"""
+        self.check_sequence_of_two_tilde()  # checking tilde after tilde
+        buffer = ''
+        self.separated = []
+        symbols = self.all_symbols
+        index_in_separated_list = 0
+        for index, ch in enumerate(self.exercise):
+
+            if ch not in symbols:
+                buffer += ch
+            else:
+                if buffer != '':
+                    self.separated.append(Operand(buffer))
+                    index_in_separated_list += 1
+                    buffer = ''
+
+                self.separated.append(self.get_operator_class_by_symbol(ch, index_in_separated_list)())
+                index_in_separated_list += 1
+
+        if buffer != '':
+            self.separated.append(Operand(buffer))
+
+        return self.separated
+
+    def get_operator_class_by_symbol(self, symbol: str, index: int) -> Operator:
+        classes = [cls for cls in self.operators_symbols.keys() if
+                   self.operators_symbols[cls] == symbol]
+
+        if len(classes) == 0:
+            raise InvalidInput
+
+        if len(classes) == 1:
+            return classes[0]
+
+        if Subtract in classes or UnaryMinus in classes or MinusSign in classes:
+            return self.get_minus_class(index)
+
+        return None
+
+    def get_minus_class(self, index):
+        """ Returns the minus class based on the parsed list.
+        :param index: the index of the current operator"""
+
+        if index == 0:  # minus in the beginning is an UnaryMinus
+            return UnaryMinus
+
+        if type(self.separated[index - 1]) is UnaryMinus:
+            return UnaryMinus
+
+        if type(self.separated[index - 1]) is LeftParentheses:
+            return UnaryMinus
+
+        if type(self.separated[index - 1]) is Operand:
+            return Subtract
+        # MinusSign if before there's an Operator
+        if (type(self.separated[index - 1]) in [operator_cls for operator_cls
+                                                in operators_symbols if
+                                                operator_cls not in (RightParentheses, LeftParentheses, UnaryMinus)]):
+            return MinusSign
+
+        return Subtract
+
+
+class ExpressionEvaluator:
+    """
+    An expression evaluator.
+    A class for evaluating a list of expression elements.
+    For example: [2, Add, 3, Multiply, 5] will return 17. 
+    """
+
+    def __init__(self, parsed_exercise: list[ExpressionElement]):
+        self.parsed_exercise = parsed_exercise
+    
+    
+    def evaluate_parsed_list(self):
+        """ Modifies the parsed expression into one element expression, and returns its value """
         if len(self.parsed_exercise) == 0:
             raise InvalidExpressionError
 
@@ -45,7 +124,7 @@ class ExpressionParser:
             # update list
             self.set_operands_into_operator(index_of_operator, index_of_right_parentheses)
 
-        return self.parsed_exercise[0]  # only one element
+        return self.parsed_exercise[0].evaluate()  # only one element
 
     def set_operands_into_operator(self, operator_index: int, index_of_right_parentheses=None):
 
@@ -94,72 +173,8 @@ class ExpressionParser:
         self.parsed_exercise[index_of_left_parentheses] = parentheses_operator
         for index_to_remove in range(index_of_left_parentheses + 1, index_of_right_parentheses + 1):
             self.parsed_exercise.pop(index_of_left_parentheses + 1)
-
-    def parse_exercise_to_list(self) -> list:
-        """ Returns a list of the exercises separated by symbols
-            for example: 3+5*2 will result
-            [Operand(3), Add, Operand(5), Multiply, Operand(2)]"""
-        self.check_sequence_of_two_tilde()  # checking tilde after tilde
-        buffer = ''
-        self.separated = []
-        symbols = self.all_symbols
-        index_in_separated_list = 0
-        for index, ch in enumerate(self.exercise):
-
-            if ch not in symbols:
-                buffer += ch
-            else:
-                if buffer != '':
-                    self.separated.append(Operand(buffer))
-                    index_in_separated_list += 1
-                    buffer = ''
-
-                self.separated.append(self.get_operator_class_by_symbol(ch, index_in_separated_list)())
-                index_in_separated_list += 1
-
-        if buffer != '':
-            self.separated.append(Operand(buffer))
-
-        self.parsed_exercise = self.separated
-
-    def get_operator_class_by_symbol(self, symbol: str, index: int) -> Operator:
-        classes = [cls for cls in self.operators_symbols.keys() if
-                   self.operators_symbols[cls] == symbol]
-
-        if len(classes) == 0:
-            raise InvalidInput
-
-        if len(classes) == 1:
-            return classes[0]
-
-        if Subtract in classes or UnaryMinus in classes or MinusSign in classes:
-            return self.get_minus_class(index)
-
-        return None
-
-    def get_minus_class(self, index):
-        """ Returns the minus class based on the parsed list.
-        :param index: the index of the current operator"""
-
-        if index == 0:  # minus in the beginning is an UnaryMinus
-            return UnaryMinus
-
-        if type(self.separated[index - 1]) is UnaryMinus:
-            return UnaryMinus
-
-        if type(self.separated[index - 1]) is LeftParentheses:
-            return UnaryMinus
-
-        if type(self.separated[index - 1]) is Operand:
-            return Subtract
-        # MinusSign if before there's an Operator
-        if (type(self.separated[index - 1]) in [operator_cls for operator_cls
-                                                in operators_symbols if
-                                                operator_cls not in (RightParentheses, LeftParentheses, UnaryMinus)]):
-            return MinusSign
-
-        return Subtract
-
+            
+            
     def find_next_operator(self):
         """ Returns the index of the highest priority symbol in exercise
             """
@@ -221,21 +236,3 @@ class ExpressionParser:
             raise ParenthesesError("RIGHT parentheses is missing!")
 
         return None, None
-
-    def check_sequence_of_two_tilde(self):
-        """ check whether a sequence of two tilde exists """
-
-        index_of_first_tilde = self.exercise.find(TILDE_SYMBOL)
-        after_tilde = True
-        if index_of_first_tilde == -1:
-            return
-
-        for i in range(index_of_first_tilde + 1, len(self.exercise)):
-            if self.exercise[i] == RIGHT_PARENTHESIS_SYMBOL or self.exercise[i] == LEFT_PARENTHESIS_SYMBOL:
-                after_tilde = False
-
-            if self.exercise[i] == TILDE_SYMBOL:
-                if after_tilde:
-                    raise TildeAfterTidleException
-                else:
-                    after_tilde = True

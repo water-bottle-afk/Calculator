@@ -3,7 +3,7 @@ __author__ = "Nadav"
 """ A module for the calculator. """
 
 from calc_config import calc_stdin, calc_stdout, calc_stderr, ROUNDING_FLOAT_DIGITS
-from parser import ExpressionParser
+from parse import ExpressionParser, ExpressionEvaluator
 from exceptions import *
 
 
@@ -18,7 +18,8 @@ class Calculator:
                  stdin=calc_stdin,
                  stdout=calc_stdout,
                  stderr=calc_stderr):
-        self.exercise = exercise.strip().replace(" ", "").replace("\n", "").replace("\t", "")
+
+        self.exercise = exercise
         self.stdin = stdin
         self.stdout = stdout
         self.stderr = stderr
@@ -26,10 +27,8 @@ class Calculator:
         self.stdout = stdout
         self.stderr = stderr
         self.parser = ExpressionParser(self.exercise)
-
-        #BOTH RAISE EXCEPTION
-        self.parser.parse_exercise_to_list()
-        self.expression = self.parser.parse_to_expression()
+        self.evaluator = ExpressionEvaluator(self.parser.parse_exercise_to_list())
+        self.result = self.evaluator.evaluate_parsed_list()
 
     def calculate(self):
-        return round(self.expression.evaluate(), ROUNDING_FLOAT_DIGITS)
+        return round(self.result, ROUNDING_FLOAT_DIGITS)
