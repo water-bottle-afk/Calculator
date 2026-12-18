@@ -19,8 +19,9 @@ class ExpressionParser:
         self.separated = None
         self.exercise = exercise
         self.operators_symbols = operators_symbols
+        self.delimiter_symbols = delimiter_symbols
         self.priorities = priorities
-        self.all_symbols = self.operators_symbols.values()
+        self.all_symbols = set(self.operators_symbols.values()).union(set(self.delimiter_symbols.values()))
 
         self.validate_no_missing_operator()
         self.remove_spaces()
@@ -90,6 +91,10 @@ class ExpressionParser:
         return self.separated
 
     def get_operator_class_by_symbol(self, symbol: str, index: int) -> Operator:
+        delimiter_classes = [cls for cls, sym in self.delimiter_symbols.items() if sym == symbol]
+        if len(delimiter_classes) == 1:
+            return delimiter_classes[0]
+
         classes = [cls for cls in self.operators_symbols.keys() if
                    self.operators_symbols[cls] == symbol]
 
@@ -122,7 +127,7 @@ class ExpressionParser:
         # MinusSign if before there's an Operator
         if (type(self.separated[index - 1]) in [operator_cls for operator_cls
                                                 in operators_symbols if
-                                                operator_cls not in (RightParentheses, LeftParentheses, UnaryMinus)]):
+                                                operator_cls is not UnaryMinus]):
             return MinusSign
 
         return Subtract
@@ -139,8 +144,9 @@ class ExpressionEvaluator:
         self.parsed_exercise = parsed_exercise
 
         self.operators_symbols = operators_symbols
+        self.delimiter_symbols = delimiter_symbols
         self.priorities = priorities
-        self.all_symbols = self.operators_symbols.values()
+        self.all_symbols = set(self.operators_symbols.values()).union(set(self.delimiter_symbols.values()))
 
     def evaluate_parsed_list(self):
         """ Modifies the parsed expression into one element expression, and returns its value """
@@ -204,7 +210,6 @@ class ExpressionEvaluator:
         except AttributeError:
             raise MissingOperandError(operator.operator_symbol)
 
-
     def put_parentheses_operator(self, parentheses_operator: Parentheses, index_of_left_parentheses: int,
                                  index_of_right_parentheses: int):
         """ Puts the parentheses expression element in the separated list and remove the previous expression """
@@ -215,6 +220,11 @@ class ExpressionEvaluator:
     def find_next_operator(self):
         """ Returns the index of the highest priority symbol in exercise
             """
+
+        index, index_of_right_parentheses = self.find_parentheses_by_order()
+        if index is not None:
+            return index, index_of_right_parentheses
+
         priority_values = sorted(list(self.priorities.keys()), reverse=True)
 
         for priority in priority_values:  # From the highest priority to lowest
@@ -224,36 +234,39 @@ class ExpressionEvaluator:
 
         return None, None
 
-    def find_operator_by_priority(self, priority: int) -> Tuple[int, int | None]:
+    def find_operator_by_priority(self, priority: int) -> tuple[int, None] | tuple[None, None]:
         """ Gets a list of operands classes, returns the index in the exercise
          Mathematical Order"""
         operators_classes = self.priorities[priority]
 
-        if priority == HIGHEST_PRIORITY:  # Parentheses
-            return self.find_parentheses_by_order()
-
-        # setting the scanning of the list from rtl ot ltr for each cls
         return self.get_actual_index(operators_classes)
 
     def get_actual_index(self, operator_classes):
-        """ Get the actual index in the exercise of the next operator by priority"""
-        for operator_cls in operator_classes:
-            is_left_to_right = operator_cls.scanning_is_left_to_right
-            if is_left_to_right:
-                enumerate_obj = enumerate(self.parsed_exercise)
-            else:
-                enumerate_obj = enumerate(self.parsed_exercise[::-1])
+        """ Get the actual index in the exercise of the next operator by priority
+        :return: index of the next operator by priority"""
 
-            for index, element in enumerate_obj:
-                for operator in operator_classes:
-                    if issubclass(type(element), operator) and not element.has_all_elements():
-                        if is_left_to_right:
-                            return index, None
-                        else:
-                            return len(self.parsed_exercise) - 1 - index, None  # starting from the end
+        operators_tuple = tuple(operator_classes)
+        scan_left_to_right = False
+        for cls in operator_classes:
+            if cls.scanning_is_left_to_right:
+                scan_left_to_right = True
+
+        if scan_left_to_right:
+            indexes = range(len(self.parsed_exercise))
+        else:
+            indexes = range(len(self.parsed_exercise) - 1, -1, -1)
+
+        for index in indexes:
+            element = self.parsed_exercise[index]
+            if isinstance(element, operators_tuple) and not element.has_all_elements():
+                return index, None
+
         return None, None
 
     def find_parentheses_by_order(self):
+        """ Finds the index of the highest priority symbol in exercise
+        :return: index of the highest priority symbol in exercise, if exists"""
+
         last_left_parentheses = None
         last_right_parentheses = None
         for index, element in enumerate(self.parsed_exercise):

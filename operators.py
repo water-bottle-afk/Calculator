@@ -116,8 +116,8 @@ class Parentheses(UnaryOperator):
     """ A class Parentheses ( ) .
         For Example: Parentheses(3) represents (3)"""
 
-    def __init__(self):
-        super().__init__(RIGHT_PARENTHESIS_SYMBOL + LEFT_PARENTHESIS_SYMBOL, PARENTHESIS_PRIORITY)
+    symbol = LEFT_PARENTHESIS_SYMBOL + RIGHT_PARENTHESIS_SYMBOL
+    priority = PARENTHESIS_PRIORITY
 
     @override
     def evaluate(self):
@@ -321,17 +321,13 @@ class SumDigits(RightUnaryOperator):
 
 class RightParentheses:
     """ A Right Parentheses operator."""
-
-    def __init__(self):
-        ...
-
+    priority = PARENTHESIS_PRIORITY
+    symbol = RIGHT_PARENTHESIS_SYMBOL
 
 class LeftParentheses:
     """ A Left Parentheses operator."""
-
-    def __init__(self):
-        ...
-
+    priority = PARENTHESIS_PRIORITY
+    symbol = LEFT_PARENTHESIS_SYMBOL
 
 OPERATORS = [
     Add,
@@ -350,12 +346,13 @@ OPERATORS = [
     SumDigits,
 ]
 
-delimiters = {
-    RightParentheses: RIGHT_PARENTHESIS_SYMBOL,
-    LeftParentheses: LEFT_PARENTHESIS_SYMBOL,
-}
+delimiters = [
+    RightParentheses,
+    LeftParentheses,
+]
 
 operators_symbols = {operator: operator.symbol for operator in OPERATORS}
+delimiter_symbols = {delimiter: delimiter.symbol for delimiter in delimiters}
 
 priorities: dict[int | float, list[type[Operator]]] = {}
 for op in OPERATORS:
@@ -363,4 +360,3 @@ for op in OPERATORS:
         priorities[op.priority] = [op]
     else:
         priorities[op.priority].append(op)
-
