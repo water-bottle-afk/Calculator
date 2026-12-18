@@ -36,27 +36,28 @@ class ExpressionParser:
                 seen_space = True
                 continue
 
-            if ch in self.operators_symbols:
-                seen_space = False
-                seen_operand = False
-                continue
-
             if ch == RIGHT_PARENTHESIS_SYMBOL:
                 seen_space = False
                 seen_operand = True
                 continue
 
             if ch == LEFT_PARENTHESIS_SYMBOL:
-                if seen_operand and seen_space:
+                if seen_operand:
                     raise MissingOperatorError(ch)
                 seen_space = False
                 seen_operand = False
                 continue
 
+            if ch in self.all_symbols:
+                seen_space = False
+                seen_operand = False
+                continue
+
             if seen_operand and seen_space:
-                raise MissingOperandError(ch)
+                raise MissingOperatorError(ch)
 
             seen_operand = True
+            seen_space = False
 
     def remove_spaces(self):
         """ Removes spaces from exercise """
@@ -174,13 +175,12 @@ class ExpressionEvaluator:
         # Mul Add   1              (set 3 as expression_2)
 
         if index_of_right_parentheses is not None:  # creating a Parentheses Operator
-            parser_in_parentheses = ExpressionParser("",
-                                                     self.parsed_exercise
-                                                     [operator_index + 1:index_of_right_parentheses])
-
-            new_expression = parser_in_parentheses.parse_to_expression()
+            evaluator_in_parentheses = ExpressionEvaluator(
+                self.parsed_exercise[operator_index + 1:index_of_right_parentheses]
+            )
+            new_expression = evaluator_in_parentheses.evaluate_parsed_list()
             parentheses_operator = Parentheses()
-            parentheses_operator.set_expression(new_expression)
+            parentheses_operator.set_expression(Operand(new_expression))
             self.put_parentheses_operator(parentheses_operator, operator_index, index_of_right_parentheses)
             return
 
@@ -203,8 +203,7 @@ class ExpressionEvaluator:
             raise InvalidExpressionError
         except AttributeError:
             raise MissingOperandError(operator.operator_symbol)
-        except Exception:
-            raise Exception
+
 
     def put_parentheses_operator(self, parentheses_operator: Parentheses, index_of_left_parentheses: int,
                                  index_of_right_parentheses: int):

@@ -61,8 +61,8 @@ class Add(BinaryOperator):
         It's a binary operator with two operands.
         For Example: Add(3,5) represents 3+5."""
 
-    def __init__(self):
-        super().__init__(ADD_SYMBOL, ADD_PRIORITY)
+    symbol = ADD_SYMBOL
+    priority = ADD_PRIORITY
 
     @override
     def evaluate(self):
@@ -75,8 +75,8 @@ class Subtract(BinaryOperator):
         It's a binary operator with two operands.
         For Example: Subtract(3,5) represents 3-5."""
 
-    def __init__(self):
-        super().__init__(SUBTRACT_SYMBOL, SUBTRACT_PRIORITY)
+    symbol = SUBTRACT_SYMBOL
+    priority = SUBTRACT_PRIORITY
 
     @override
     def evaluate(self):
@@ -89,8 +89,8 @@ class Multiply(BinaryOperator):
         It's a binary operator with two operands.
         For Example: Multiply(3,5) represents 3*5."""
 
-    def __init__(self):
-        super().__init__(MULTIPLY_SYMBOL, MULTIPLY_PRIORITY)
+    symbol = MULTIPLY_SYMBOL
+    priority = MULTIPLY_PRIORITY
 
     @override
     def evaluate(self):
@@ -103,8 +103,8 @@ class Divide(BinaryOperator):
         It's a binary operator with two operands.
         For Example: Divide(3,5) represents 3/5."""
 
-    def __init__(self):
-        super().__init__(DIVIDE_SYMBOL, DIVIDE_PRIORITY)
+    symbol = DIVIDE_SYMBOL
+    priority = DIVIDE_PRIORITY
 
     @override
     def evaluate(self):
@@ -139,8 +139,8 @@ class Factorial(RightUnaryOperator):
         It's an unary operator with one operand.
         For Example: Factorial(3) represents 3!"""
 
-    def __init__(self):
-        super().__init__(FACTORIAL_SYMBOL, FACTORIAL_PRIORITY)
+    symbol = FACTORIAL_SYMBOL
+    priority = FACTORIAL_PRIORITY
 
     @override
     def evaluate(self):
@@ -152,7 +152,7 @@ class Factorial(RightUnaryOperator):
         value = None
         try:
             value = int(self.expression.evaluate())
-            if value != float(self.expression.evaluate()): # value in not an int
+            if value != float(self.expression.evaluate()):  # value in not an int
                 raise ValueError
         except ValueError:
             raise FactorialOfFloatValue(self.expression.evaluate())
@@ -175,8 +175,8 @@ class Tilde(LeftUnaryOperator):
         It's an unary operator with one operand.
         For Example: Tilda(3) represents ~3"""
 
-    def __init__(self):
-        super().__init__(TILDE_SYMBOL, TILDE_PRIORITY)
+    symbol = TILDE_SYMBOL
+    priority = TILDE_PRIORITY
 
     @override
     def set_expression(self, expression: ExpressionElement):
@@ -195,8 +195,8 @@ class Modulo(BinaryOperator):
             It's a binary operator with two operands.
             For Example: Modulo(3,5) represents 3%5."""
 
-    def __init__(self):
-        super().__init__(MODULO_SYMBOL, MODULO_PRIORITY)
+    symbol = MODULO_SYMBOL
+    priority = MODULO_PRIORITY
 
     @override
     def evaluate(self):
@@ -209,10 +209,11 @@ class Power(BinaryOperator):
                It's a binary operator with two operands.
                For Example: Power(3,5) represents 3^5."""
 
-    def __init__(self):
-        super().__init__(POWER_SYMBOL, POWER_PRIORITY)
+    symbol = POWER_SYMBOL
+    priority = POWER_PRIORITY
 
     scanning_is_left_to_right = True
+
     # In Math, Power is calculated from right to left, but the instructions said otherwise.
     # To change this behavior, scanning_is_left_to_right must be False
 
@@ -225,8 +226,8 @@ class Power(BinaryOperator):
 class Min(BinaryOperator):
     """ A Min operator. It's a binary operator with two operands."""
 
-    def __init__(self):
-        super().__init__(MIN_SYMBOL, MIN_PRIORITY)
+    symbol = MIN_SYMBOL
+    priority = MIN_PRIORITY
 
     @override
     def evaluate(self):
@@ -237,8 +238,8 @@ class Min(BinaryOperator):
 class Max(BinaryOperator):
     """ A Max operator. It's a binary operator with two operands."""
 
-    def __init__(self):
-        super().__init__(MAX_SYMBOL, MAX_PRIORITY)
+    symbol = MAX_SYMBOL
+    priority = MAX_PRIORITY
 
     @override
     def evaluate(self):
@@ -250,8 +251,8 @@ class Average(BinaryOperator):
     """ An Average operator.
                It's a binary operator with two operands."""
 
-    def __init__(self):
-        super().__init__(AVERAGE_SYMBOL, AVERAGE_PRIORITY)
+    symbol = AVERAGE_SYMBOL
+    priority = AVERAGE_PRIORITY
 
     @override
     def evaluate(self):
@@ -262,8 +263,8 @@ class Average(BinaryOperator):
 class UnaryMinus(LeftUnaryOperator):
     """ A MinusSign operator."""
 
-    def __init__(self):
-        super().__init__(UNARY_MINUS_SYMBOL, UNARY_MINUS_PRIORITY)
+    symbol = UNARY_MINUS_SYMBOL
+    priority = UNARY_MINUS_PRIORITY
 
     @override
     def evaluate(self):
@@ -283,8 +284,8 @@ class UnaryMinus(LeftUnaryOperator):
 class MinusSign(LeftUnaryOperator):
     """ A MinusSign operator."""
 
-    def __init__(self):
-        super().__init__(MINUS_SIGN_SYMBOL, MINUS_SIGN_PRIORITY)
+    symbol = MINUS_SIGN_SYMBOL
+    priority = MINUS_SIGN_PRIORITY
 
     @override
     def evaluate(self):
@@ -298,8 +299,8 @@ class MinusSign(LeftUnaryOperator):
 class SumDigits(RightUnaryOperator):
     """ A SumDigits operator."""
 
-    def __init__(self):
-        super().__init__(SUM_DIGITS_SYMBOL, SUM_DIGITS_PRIORITY)
+    symbol = SUM_DIGITS_SYMBOL
+    priority = SUM_DIGITS_PRIORITY
 
     @override
     def evaluate(self):
@@ -332,33 +333,34 @@ class LeftParentheses:
         ...
 
 
-operators_symbols = {
-    Add: ADD_SYMBOL,
-    Subtract: SUBTRACT_SYMBOL,
-    Multiply: MULTIPLY_SYMBOL,
-    Divide: DIVIDE_SYMBOL,
-    Factorial: FACTORIAL_SYMBOL,
-    Tilde: TILDE_SYMBOL,
-    Modulo: MODULO_SYMBOL,
-    Power: POWER_SYMBOL,
-    Average: AVERAGE_SYMBOL,
-    Min: MIN_SYMBOL,
-    Max: MAX_SYMBOL,
-    MinusSign: MINUS_SIGN_SYMBOL,
-    UnaryMinus: UNARY_MINUS_SYMBOL,
+OPERATORS = [
+    Add,
+    Subtract,
+    Multiply,
+    Divide,
+    Factorial,
+    Tilde,
+    Modulo,
+    Power,
+    Average,
+    Min,
+    Max,
+    MinusSign,
+    UnaryMinus,
+    SumDigits,
+]
+
+delimiters = {
     RightParentheses: RIGHT_PARENTHESIS_SYMBOL,
     LeftParentheses: LEFT_PARENTHESIS_SYMBOL,
-    SumDigits: SUM_DIGITS_SYMBOL,
 }
 
-priorities = {
-    8: [RightParentheses, LeftParentheses],
-    7: [MinusSign],
-    6: [Factorial, Tilde, SumDigits],
-    5: [Average, Min, Max],
-    4: [Modulo],
-    3: [Power],
-    2.5: [UnaryMinus],
-    2: [Multiply, Divide],
-    1: [Add, Subtract],
-}
+operators_symbols = {operator: operator.symbol for operator in OPERATORS}
+
+priorities: dict[int | float, list[type[Operator]]] = {}
+for op in OPERATORS:
+    if op.priority not in priorities:
+        priorities[op.priority] = [op]
+    else:
+        priorities[op.priority].append(op)
+

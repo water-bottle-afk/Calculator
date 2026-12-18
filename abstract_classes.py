@@ -28,11 +28,9 @@ class ExpressionElement(ABC):
 class Operator(ExpressionElement):
     """ An Abstract class for representing an operator. """
 
-    def __init__(self, operator_symbol: str, priority: int | float):
-        self.operator_symbol = operator_symbol
-        self.priority = priority
-
-    scanning_is_left_to_right = None
+    symbol: str = ""
+    priority: int | float = 0
+    scanning_is_left_to_right: bool | None = None
 
     @abstractmethod
     def has_all_elements(self):
@@ -49,8 +47,7 @@ class BinaryOperator(Operator):
     """ A class for representing a binary operator.
         A binary operator has its symbol, and two elements. """
 
-    def __init__(self, operator_symbol, priority: int | float):
-        super().__init__(operator_symbol, priority)
+    def __init__(self):
         self.expression_1 = None
         self.expression_2 = None
 
@@ -72,7 +69,7 @@ class BinaryOperator(Operator):
     @override
     def __repr__(self) -> str:
         """ A string representation. """
-        return f"({self.expression_1} {self.operator_symbol} {self.expression_2})"
+        return f"({self.expression_1} {self.symbol} {self.expression_2})"
 
     @override
     def add_expression(self, expression: ExpressionElement):
@@ -87,8 +84,7 @@ class BinaryOperator(Operator):
 class UnaryOperator(Operator):
     """ A class for representing a unary operator."""
 
-    def __init__(self, operator_symbol: str, priority: int | float):
-        super().__init__(operator_symbol, priority)
+    def __init__(self):
         self.expression = None
 
     def set_expression(self, expression: ExpressionElement):
@@ -98,6 +94,7 @@ class UnaryOperator(Operator):
     def has_all_elements(self):
         return self.expression is not None
 
+    @override
     def __repr__(self) -> str:
         """ A string representation. """
         ...
@@ -112,28 +109,22 @@ class UnaryOperator(Operator):
 class RightUnaryOperator(UnaryOperator):
     """ A class for representing a right unary operator."""
 
-    def __init__(self, operator_symbol: str, priority: int | float):
-        super().__init__(operator_symbol, priority)
-
-    relative_expression_indexes = (-1,)
+    relative_expression_indexes = RIGHT_UNARY_RELATIVE_EXPRESSION_INDEXES
     scanning_is_left_to_right = True
 
     @override
     def __repr__(self):
         """ A string representation. """
-        return f"({self.expression} {self.operator_symbol})"
+        return f"({self.expression} {self.symbol})"
 
 
 class LeftUnaryOperator(UnaryOperator):
     """ A class for representing a left unary operator."""
 
-    def __init__(self, operator_symbol: str, priority: int | float):
-        super().__init__(operator_symbol, priority)
-
-    relative_expression_indexes = (1,)
+    relative_expression_indexes = LEFT_UNARY_RELATIVE_EXPRESSION_INDEXES
     scanning_is_left_to_right = False
 
     @override
     def __repr__(self):
         """ A string representation. """
-        return f"({self.operator_symbol} {self.expression})"
+        return f"({self.symbol} {self.expression})"
