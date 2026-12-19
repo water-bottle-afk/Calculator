@@ -1,8 +1,3 @@
 # Calculator
 
-## I need to do two things:
-
-## 1. make a binary Expression with () for each expression
-
-## 2. calculate this expression
-
+### A modular Python mathematical expression calculator supporting custom operators, precedence and associativity rules, and flexible I/O streams. 
