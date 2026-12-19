@@ -41,7 +41,7 @@ SUM_DIGITS_PRIORITY = 6
 
 calc_stdin = stdin
 calc_stdout = stdout
-calc_stderr = stderr
+calc_stderr = stdout
 
 BINARY_RELATIVE_EXPRESSION_INDEXES = (-1,1)
 RIGHT_UNARY_RELATIVE_EXPRESSION_INDEXES = (-1,)

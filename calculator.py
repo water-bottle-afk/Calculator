@@ -14,21 +14,50 @@ class Calculator:
         evaluates the expression and returns the result.
         """
 
-    def __init__(self, exercise: str,
+    def __init__(self, exercise: str = "",
                  stdin=calc_stdin,
                  stdout=calc_stdout,
                  stderr=calc_stderr):
 
+        self.output_func = None
+        self.evaluator = None
+        self.parser = None
+        self.result = None
         self.exercise = exercise
+
         self.stdin = stdin
+        if self.stdin != calc_stdin:
+            self.read_from_stdin()
+
         self.stdout = stdout
         self.stderr = stderr
-        self.stdin = stdin
-        self.stdout = stdout
-        self.stderr = stderr
-        self.parser = ExpressionParser(self.exercise)
-        self.evaluator = ExpressionEvaluator(self.parser.parse_exercise_to_list())
-        self.result = self.evaluator.evaluate_parsed_list()
+
+        self.args = None
+
+    def read_from_stdin(self):
+        self.exercise = self.stdin.readline()
 
     def calculate(self):
-        return round(self.result, ROUNDING_FLOAT_DIGITS)
+        try:
+            self.parser = ExpressionParser(self.exercise)
+            self.evaluator = ExpressionEvaluator(self.parser.parse_exercise_to_list())
+            self.result = self.evaluator.evaluate_parsed_list()
+
+            self.args = []
+            self.output_func = self.get_result
+            return round(self.result, ROUNDING_FLOAT_DIGITS)
+
+        except Exception as e:
+            self.args = [str(e)]
+            self.output_func = self.print_error
+
+    def get_result(self):
+        self.stdout.write(f"{self.exercise} = {self.result}\n")
+        self.stdout.flush() # write it right away
+
+    def print_error(self, error):
+        self.stderr.write(f"ERROR: {error}\n")
+        self.stderr.flush() # write it right away
+
+    def get_output(self):
+        self.output_func(*self.args)

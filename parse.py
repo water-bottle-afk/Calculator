@@ -208,7 +208,7 @@ class ExpressionEvaluator:
         except IndexError:
             raise InvalidExpressionError
         except AttributeError:
-            raise MissingOperandError(operator.operator_symbol)
+            raise MissingOperandError(operator.symbol)
 
     def put_parentheses_operator(self, parentheses_operator: Parentheses, index_of_left_parentheses: int,
                                  index_of_right_parentheses: int):
