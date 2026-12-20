@@ -163,7 +163,7 @@ class ExpressionEvaluator:
             raise InvalidExpressionError
 
         if len(self.parsed_exercise) == 1:
-            if issubclass(type(self.parsed_exercise[0]), Operator):
+            if not isinstance(self.parsed_exercise[0], Operand):
                 raise InvalidExpressionError
             else:
                 return self.parsed_exercise[0].evaluate()
