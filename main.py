@@ -5,39 +5,49 @@ from calculator import Calculator
 
 
 def entering_manually():
+    """ A manually entered exercises. """
     while True:
-        st = input("Enter exercise: ")
+        try:
+            st = input("Enter exercise: ")
+        except KeyboardInterrupt:
+            break
         calc = Calculator(st)
         calc.calculate()
         calc.get_output()
 
 
-def entering_with_std_once(stdin_path='', stdout_path='', stderr_path=''):
+def entering_with_std_once(stdin_path='input.txt', stdout_path='output.txt', stderr_path='errors.txt'):
+    """ Entering exercises with a standard input, output, errors. """
+    if len({stdin_path, stdout_path, stderr_path}) < 3:
+        raise ValueError("stdin stdout and stderr must be different!")
+
     with (
-        open(f"{stdin_path if stdin_path != '' else 'input.txt'}", "r") as stdin,
-        open(f"{stdout_path if stdout_path != '' else 'output.txt'}", "w") as stdout,
-        open(f"{stderr_path if stderr_path != '' else 'errors.txt'}", "w") as stderr,
+        open(stdin_path, "r") as stdin,
+        open(stdout_path, "w") as stdout,
+        open(stderr_path, "w") as stderr,
     ):
         calc = Calculator(stdin=stdin, stdout=stdout, stderr=stderr)
         calc.calculate()
         calc.get_output()
 
 
-def entering_with_std(forever: bool = False, stdin='', stdout='', stderr=''):
+def entering_with_std(forever: bool = False, stdin_path='input.txt',
+                      stdout_path='output.txt', stderr_path='errors.txt'):
+    """ Entering exercises with a standard input, output, errors. """
     if forever:
         while True:
-            entering_with_std_once(stdin, stdout, stderr)
+            entering_with_std_once(stdin_path, stdout_path, stderr_path)
 
             answer = input("Press q to Exit calculating from the source...")
             if answer == "q":
                 break
     else:
-        entering_with_std_once(stdin, stdout, stderr)
+        entering_with_std_once(stdin_path, stdout_path, stderr_path)
 
 
 if __name__ == "__main__":
     try:
-        entering_manually()
+        entering_with_std()
     except PermissionError as e:
         print(f"PERMISSION ERROR {str(e)}", flush=True)
     except Exception as e:
