@@ -9,9 +9,7 @@ from calc_config import *
 
 class ExpressionElement(ABC):
     """
-    Interface for representing an expression element.
-    For example,
-    1 is an ExpressionElement, (2+3) is too.
+    An Interface for representing an expression element.
     """
 
     @abstractmethod
@@ -73,7 +71,10 @@ class BinaryOperator(Operator):
 
     @override
     def add_expression(self, expression: ExpressionElement):
-        """ Adds an expression to the operator. """
+        """ Adds an expression to the operator.
+        if the first expression does NOT exist, it sets it.
+        if the first expression exists, the second expression is added. """
+
         if not self.has_all_elements():
             if self.expression_1 is None:
                 self.expression_1 = expression
@@ -88,6 +89,7 @@ class UnaryOperator(Operator):
         self.expression = None
 
     def set_expression(self, expression: ExpressionElement):
+        """ sets the expression. """
         self.expression = expression
 
     @override

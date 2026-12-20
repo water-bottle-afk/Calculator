@@ -10,7 +10,7 @@ from exceptions import *
 class Operand(ExpressionElement):
     """
     A class for representing an Operand (Number).
-    A number is an ExpressionElement.
+    An Operand is an ExpressionElement.
     """
 
     def __init__(self, number: str):
@@ -30,6 +30,8 @@ class Operand(ExpressionElement):
             raise NotANumberException(number)
 
     def set_as_int(self, number):
+        """ Sets the value of the number. (int) .
+            :raises ValueError: If the number is not an integer."""
         if int(number) == float(number):
             self.number = int(number)
             self.type = int
@@ -37,6 +39,8 @@ class Operand(ExpressionElement):
             raise ValueError
 
     def set_as_float(self, number):
+        """ Sets the value of the number. (float) .
+            :raises ValueError: If the number is not a float."""
         if str(number)[-1] == '.' or str(number)[0] == '.':  # float number must not start or end with a dot.
             raise ValueError
         self.number = float(number)
@@ -85,7 +89,7 @@ class Subtract(BinaryOperator):
 
 
 class Multiply(BinaryOperator):
-    """ A Multiply operator (*).
+    """ A Multiply operator.
         It's a binary operator with two operands.
         For Example: Multiply(3,5) represents 3*5."""
 
@@ -99,7 +103,7 @@ class Multiply(BinaryOperator):
 
 
 class Divide(BinaryOperator):
-    """ A Divide operator (/).
+    """ A Divide operator.
         It's a binary operator with two operands.
         For Example: Divide(3,5) represents 3/5."""
 
@@ -277,6 +281,7 @@ class UnaryMinus(LeftUnaryOperator):
             raise TildeAfterUnaryMinusException
         super().set_expression(expression)
 
+    @override
     def __repr__(self):
         return "Unary MINUS"
 
@@ -292,6 +297,7 @@ class MinusSign(LeftUnaryOperator):
         """ Returns the evaluation of this operator """
         return self.expression.evaluate() * (-1)
 
+    @override
     def __repr__(self):
         return "MINUS Sign"
 

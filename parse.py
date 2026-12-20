@@ -27,7 +27,8 @@ class ExpressionParser:
         self.remove_spaces()
 
     def validate_no_missing_operator(self):
-        """ Validates that there's no missing operator """
+        """ Validates that there's no missing operator
+        :raises MissingOperatorError: if there is a missing operator"""
 
         exercise = self.exercise.strip().replace("\n", " ").replace("\t", " ")
         seen_operand = False
@@ -62,12 +63,16 @@ class ExpressionParser:
 
     def remove_spaces(self):
         """ Removes spaces from exercise """
+
         self.exercise = self.exercise.strip().replace(" ", "").replace("\n", "").replace("\t", "")
 
     def parse_exercise_to_list(self) -> list[ExpressionElement]:
         """ Returns a list of the exercises separated by symbols
             for example: 3+5*2 will result
-            [Operand(3), Add, Operand(5), Multiply, Operand(2)]"""
+            [Operand(3), Add, Operand(5), Multiply, Operand(2)]
+            :return List of ExerciseElements"""
+
+
         buffer = ''
         self.separated = []
         symbols = self.all_symbols
@@ -91,6 +96,9 @@ class ExpressionParser:
         return self.separated
 
     def get_operator_class_by_symbol(self, symbol: str, index: int) -> Operator:
+        """ Gets a symbol and an index, Returns the Operator class by the symbol
+        (and by context - by using the index.)
+        Re"""
         delimiter_classes = [cls for cls, sym in self.delimiter_symbols.items() if sym == symbol]
         if len(delimiter_classes) == 1:
             return delimiter_classes[0]
@@ -110,7 +118,7 @@ class ExpressionParser:
         return None
 
     def get_minus_class(self, index):
-        """ Returns the minus class based on the parsed list.
+        """ :return: the minus class based on the parsed list.
         :param index: the index of the current operator"""
 
         if index == 0:  # minus in the beginning is an UnaryMinus
@@ -220,7 +228,7 @@ class ExpressionEvaluator:
             self.parsed_exercise.pop(index_of_left_parentheses + 1)
 
     def find_next_operator(self):
-        """ Returns the index of the highest priority symbol in exercise
+        """ :return: the index of the highest priority symbol in exercise
             """
 
         index, index_of_right_parentheses = self.find_parentheses_by_order()

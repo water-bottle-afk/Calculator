@@ -7,7 +7,7 @@ from calculator import Calculator
 def entering_manually():
     while True:
         st = input("Enter exercise: ")
-        calc = Calculator(st, raise_exceptions=True)
+        calc = Calculator(st)
         calc.calculate()
         calc.get_output()
 
@@ -40,5 +40,5 @@ if __name__ == "__main__":
         entering_manually()
     except PermissionError as e:
         print(f"PERMISSION ERROR {str(e)}", flush=True)
-    # except Exception as e:
-    #     print(f"ERROR {str(e)}", flush=True)
+    except Exception as e:
+        print(f"ERROR {str(e)}", flush=True)

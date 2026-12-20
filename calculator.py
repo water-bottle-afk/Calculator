@@ -36,9 +36,12 @@ class Calculator:
         self.args = None
 
     def read_from_stdin(self):
+        """ handles the input from the stdin. """
         self.exercise = self.stdin.readline()
 
     def calculate(self):
+        """ calculates the expression and returns the result.
+         :returns: the result of the calculation."""
         try:
             self.parser = ExpressionParser(self.exercise)
             self.evaluator = ExpressionEvaluator(self.parser.parse_exercise_to_list())
@@ -49,17 +52,22 @@ class Calculator:
             return round(self.result, ROUNDING_FLOAT_DIGITS)
 
         except Exception as e:
-            if self.raise_exceptions: raise e
+            if self.raise_exceptions:
+                raise e
             self.args = [str(e)]
             self.output_func = self.print_error
 
     def get_result(self):
+        """ outputs the result of the calculation. """
         self.stdout.write(f"{self.exercise} = {self.result}\n")
         self.stdout.flush() # write it right away
 
     def print_error(self, error):
+        """ outputs the Error of the calculation (using the stderr) """
+
         self.stderr.write(f"ERROR: {error}\n")
         self.stderr.flush() # write it right away
 
     def get_output(self):
+        """ outputs the output of the calculation. """
         self.output_func(*self.args)
