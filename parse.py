@@ -202,9 +202,10 @@ class ExpressionEvaluator:
         operator = self.parsed_exercise[operator_index]
         operator_relative_indexes = operator.relative_expression_indexes
 
+        # setting the elements to the operator.
         try:
             while not operator.has_all_elements():
-                left_elements_popped = 0  #
+                left_elements_popped = 0
                 for relative_index in operator_relative_indexes:
 
                     index_to_pop = operator_index - left_elements_popped + relative_index
@@ -237,7 +238,8 @@ class ExpressionEvaluator:
 
         priority_values = sorted(list(self.priorities.keys()), reverse=True)
 
-        for priority in priority_values:  # From the highest priority to lowest
+        for priority in priority_values:
+            # finding the operator's index. Searching from the highest priority to lowest.
             index, index_of_right_parentheses = self.find_operator_by_priority(priority)
             if index is not None:
                 return index, index_of_right_parentheses
@@ -252,7 +254,7 @@ class ExpressionEvaluator:
         return self.get_actual_index(operators_classes)
 
     def get_actual_index(self, operator_classes):
-        """ Get the actual index in the exercise of the next operator by priority
+        """ Get the actual index in the exercise of the next operator, by priority
         :return: index of the next operator by priority"""
 
         operators_tuple = tuple(operator_classes)
