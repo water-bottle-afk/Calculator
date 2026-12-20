@@ -2,7 +2,7 @@ __author__ = "Nadav"
 """ A main module. """
 
 from calculator import Calculator
-
+from calc_config import STDIN_FILE, STDOUT_FILE, STDERR_FILE
 
 def entering_manually():
     """ A manually entered exercises. """
@@ -16,7 +16,7 @@ def entering_manually():
         calc.get_output()
 
 
-def entering_with_std_once(stdin_path='input.txt', stdout_path='output.txt', stderr_path='errors.txt'):
+def entering_with_std_once(stdin_path:str=STDIN_FILE, stdout_path:str=STDOUT_FILE, stderr_path:str=STDERR_FILE):
     """ Entering exercises with a standard input, output, errors. """
     if len({stdin_path, stdout_path, stderr_path}) < 3:
         raise ValueError("stdin stdout and stderr must be different!")
@@ -47,7 +47,7 @@ def entering_with_std(forever: bool = False, stdin_path='input.txt',
 
 if __name__ == "__main__":
     try:
-        entering_with_std()
+        entering_manually()
     except PermissionError as e:
         print(f"PERMISSION ERROR {str(e)}", flush=True)
     except Exception as e:

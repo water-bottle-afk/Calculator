@@ -41,10 +41,14 @@ SUM_DIGITS_PRIORITY = 6
 
 calc_stdin = stdin
 calc_stdout = stdout
-calc_stderr = stdout # for
+calc_stderr = stderr
 
 BINARY_RELATIVE_EXPRESSION_INDEXES = (-1,1)
 RIGHT_UNARY_RELATIVE_EXPRESSION_INDEXES = (-1,)
 LEFT_UNARY_RELATIVE_EXPRESSION_INDEXES = (1,)
 
 ROUNDING_FLOAT_DIGITS = 10
+
+STDIN_FILE = "input.txt"
+STDOUT_FILE = "output.txt"
+STDERR_FILE = "errors.txt"
