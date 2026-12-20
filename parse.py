@@ -107,7 +107,7 @@ class ExpressionParser:
                    self.operators_symbols[cls] == symbol]
 
         if len(classes) == 0:
-            raise InvalidInput
+            raise InvalidExpressionError("No operator found")
 
         if len(classes) == 1:
             return classes[0]
@@ -171,7 +171,7 @@ class ExpressionEvaluator:
         while len(self.parsed_exercise) > 1:
             index_of_operator, index_of_right_parentheses = self.find_next_operator()
             if index_of_operator is None:
-                raise InvalidExpressionError('No operator found')
+                raise InvalidExpressionError
 
             # update list
             self.set_operands_into_operator(index_of_operator, index_of_right_parentheses)
