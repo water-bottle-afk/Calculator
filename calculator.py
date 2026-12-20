@@ -14,7 +14,7 @@ class Calculator:
         evaluates the expression and returns the result.
         """
 
-    def __init__(self, exercise: str = "",
+    def __init__(self, exercise: str = "", raise_exceptions: bool = False,
                  stdin=calc_stdin,
                  stdout=calc_stdout,
                  stderr=calc_stderr):
@@ -24,6 +24,7 @@ class Calculator:
         self.parser = None
         self.result = None
         self.exercise = exercise
+        self.raise_exceptions = raise_exceptions
 
         self.stdin = stdin
         if self.stdin != calc_stdin:
@@ -48,6 +49,7 @@ class Calculator:
             return round(self.result, ROUNDING_FLOAT_DIGITS)
 
         except Exception as e:
+            if self.raise_exceptions: raise e
             self.args = [str(e)]
             self.output_func = self.print_error
 
