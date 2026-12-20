@@ -115,3 +115,22 @@ class NotARealNumberException(Exception):
     def __str__(self) -> str:
         return f"""{self.number} is not a real Number!"""
 
+
+class DivisionByZeroException(ZeroDivisionError):
+    """ A class for representing a division by 0 error. """
+
+    def __init__(self):
+        ...
+
+    def __str__(self) -> str:
+        return f"""Cannot Divide by zero!"""
+
+
+class ModuloByZeroException(Exception):
+    """ A class for representing a modulo by zero error. """
+
+    def __init__(self):
+        ...
+
+    def __str__(self) -> str:
+        return f"""Cannot Modulo by zero!"""

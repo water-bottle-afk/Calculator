@@ -61,13 +61,13 @@ class Calculator:
 
     def get_result(self):
         """ outputs the result of the calculation. """
-        self.stdout.write(f"{self.exercise} = {self.result}")
+        self.stdout.write(f"{self.exercise} = {self.result}\n")
         self.stdout.flush() # write it right away
 
     def print_error(self, error):
         """ outputs the Error of the calculation (using the stderr) """
 
-        self.stderr.write(f"ERROR: {error}")
+        self.stderr.write(f"ERROR: {error}\n")
         self.stderr.flush() # write it right away
 
     def get_output(self):

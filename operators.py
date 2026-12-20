@@ -111,7 +111,11 @@ class Divide(BinaryOperator):
 
     @override
     def evaluate(self):
-        """ Returns the evaluation of this operator """
+        """ Returns the evaluation of this operator
+        :raise: ZeroDivisionError if the second element equals to 0."""
+
+        if self.expression_2.evaluate() == 0:
+            raise DivisionByZeroException
         return self.expression_1.evaluate() / self.expression_2.evaluate()
 
 
@@ -127,10 +131,6 @@ class Parentheses(UnaryOperator):
         """ Returns the evaluation of this operator """
         return self.expression.evaluate()
 
-    def __str__(self):
-        """ A string representation. """
-        return f"( {self.expression.evaluate()} )"
-
     @override
     def __repr__(self):
         """ A string representation. """
@@ -138,7 +138,7 @@ class Parentheses(UnaryOperator):
 
 
 class Factorial(RightUnaryOperator):
-    """ A Factorial operator (!).
+    """ A Factorial operator.
         It's an unary operator with one operand.
         For Example: Factorial(3) represents 3!"""
 
@@ -174,7 +174,7 @@ class Factorial(RightUnaryOperator):
 
 
 class Tilde(LeftUnaryOperator):
-    """ A Tilda operator (~).
+    """ A Tilda operator.
         It's an unary operator with one operand.
         For Example: Tilda(3) represents ~3"""
 
@@ -194,23 +194,28 @@ class Tilde(LeftUnaryOperator):
 
 
 class Modulo(BinaryOperator):
-    """ A Modulo operator (%)
-            It's a binary operator with two operands.
-            For Example: Modulo(3,5) represents 3%5."""
+    """ A Modulo operator
+    It's a binary operator with two operands.
+    For Example: Modulo(3,5) represents 3%5."""
 
     symbol = MODULO_SYMBOL
     priority = MODULO_PRIORITY
 
     @override
     def evaluate(self):
-        """ Returns the evaluation of this operator """
+        """ Returns the evaluation of this operator.
+        :raise: ZeroDivisionError if the second element equals to 0."""
+
+        if self.expression_2.evaluate() == 0:
+            raise ModuloByZeroException
+
         return self.expression_1.evaluate() % self.expression_2.evaluate()
 
 
 class Power(BinaryOperator):
-    """ A Power operator (^).
-               It's a binary operator with two operands.
-               For Example: Power(3,5) represents 3^5."""
+    """ A Power operator.
+        It's a binary operator with two operands.
+       For Example: Power(3,5) represents 3^5."""
 
     symbol = POWER_SYMBOL
     priority = POWER_PRIORITY
@@ -329,10 +334,12 @@ class RightParentheses:
     priority = PARENTHESIS_PRIORITY
     symbol = RIGHT_PARENTHESIS_SYMBOL
 
+
 class LeftParentheses:
     """ A Left Parentheses operator."""
     priority = PARENTHESIS_PRIORITY
     symbol = LEFT_PARENTHESIS_SYMBOL
+
 
 OPERATORS = [
     Add,
