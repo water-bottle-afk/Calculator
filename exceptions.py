@@ -106,3 +106,12 @@ class NotANumberException(Exception):
     def __str__(self) -> str:
         return f"""Cannot numberize {self.number}!"""
 
+class NotARealNumberException(Exception):
+    """ A class for representing a value which is complex error. """
+
+    def __init__(self, number: str = ""):
+        self.number = number
+
+    def __str__(self) -> str:
+        return f"""{self.number} is not a real Number!"""
+

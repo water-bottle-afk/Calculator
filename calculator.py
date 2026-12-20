@@ -4,8 +4,7 @@ __author__ = "Nadav"
 
 from calc_config import calc_stdin, calc_stdout, calc_stderr, ROUNDING_FLOAT_DIGITS
 from parse import ExpressionParser, ExpressionEvaluator
-from exceptions import *
-
+from exceptions import NotARealNumberException
 
 class Calculator:
     """ A class for the calculator.
@@ -49,6 +48,7 @@ class Calculator:
 
             self.args = []
             self.output_func = self.get_result
+            if isinstance(self.result, complex): raise NotARealNumberException(self.result)
             return round(self.result, ROUNDING_FLOAT_DIGITS)
 
         except Exception as e:

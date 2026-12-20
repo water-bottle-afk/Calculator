@@ -1,7 +1,6 @@
 __author__ = "Nadav"
 
 from typing import override
-
 from abstract_classes import *
 from calc_config import *
 from exceptions import *
