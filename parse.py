@@ -115,15 +115,16 @@ class ExpressionParser:
 
         if index == 0:  # minus in the beginning is an UnaryMinus
             return UnaryMinus
-
         if type(self.separated[index - 1]) is UnaryMinus:
             return UnaryMinus
 
         if type(self.separated[index - 1]) is LeftParentheses:
             return UnaryMinus
 
-        if type(self.separated[index - 1]) is Operand:
+        # Subtract if before there's an Operand or a Right Unary Sign
+        if type(self.separated[index - 1]) is Operand or isinstance(self.separated[index - 1], RightUnaryOperator):
             return Subtract
+
         # MinusSign if before there's an Operator
         if (type(self.separated[index - 1]) in [operator_cls for operator_cls
                                                 in operators_symbols if
@@ -213,6 +214,7 @@ class ExpressionEvaluator:
     def put_parentheses_operator(self, parentheses_operator: Parentheses, index_of_left_parentheses: int,
                                  index_of_right_parentheses: int):
         """ Puts the parentheses expression element in the separated list and remove the previous expression """
+
         self.parsed_exercise[index_of_left_parentheses] = parentheses_operator
         for index_to_remove in range(index_of_left_parentheses + 1, index_of_right_parentheses + 1):
             self.parsed_exercise.pop(index_of_left_parentheses + 1)
@@ -236,7 +238,7 @@ class ExpressionEvaluator:
 
     def find_operator_by_priority(self, priority: int) -> tuple[int, None] | tuple[None, None]:
         """ Gets a list of operands classes, returns the index in the exercise
-         Mathematical Order"""
+         Mathematical Order. If it found parentheses, returns also the right parentheses index in the exercise"""
         operators_classes = self.priorities[priority]
 
         return self.get_actual_index(operators_classes)
