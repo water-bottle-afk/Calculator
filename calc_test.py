@@ -6,7 +6,7 @@ from calculator import Calculator
 
 def calc(expression: str) -> float:
     """Evaluate an expression using the project's Calculator class."""
-    return Calculator(expression).calculate()
+    return Calculator(expression, raise_exceptions=True).calculate()
 
 
 # ==============================================================================
@@ -107,7 +107,20 @@ INVALID_EXPRESSIONS = [
     "~3!",         # Left-to-right: (~3) = -3, then (-3)! fails (Section 5 & 6)
     "~--3!",       # Left-to-right: (~(--3)) = -3, then (-3)! fails (Section 5 & 6)
 
-    # Undefined mathematical operations (Division/modulo by zero, invalid factorial, complex roots)
+    # Sum of digits (#) syntax restrictions (Postfix unary operator, precedence 6)
+    "#123",        # Hash must be postfix, not prefix
+    "#(3+4)",      # Hash must be postfix
+    "#",           # Standalone hash
+    "(#)",         # Hash with no operand
+    "123#4",       # Missing operator after hash
+    "123#~",       # Invalid trailing tilde
+    "123#(2+1)",   # Missing operator (no implicit multiplication)
+
+    # Equal precedence (6) left-to-right interaction causing invalid hash
+    "~123#",       # Left-to-right: (~123) = -123, then (-123)# fails (negative number)
+    "~--123#",     # Left-to-right: (~(--123)) = -123, then (-123)# fails
+
+    # Undefined mathematical operations (Division/modulo by zero, invalid factorial, complex roots, negative #)
     "2/0",
     "10/(3-3)",
     "5/(2-1-1)",
@@ -118,6 +131,10 @@ INVALID_EXPRESSIONS = [
     "(~3)!",       # Tilde turns 3 into -3, then factorial fails
     "2.5!",        # Factorial of non-integer float
     "(5/2)!",      # Factorial of non-integer result
+    "(-123)#",     # Sum of digits of negative integer
+    "(2-5)#",      # Sum of digits of negative expression result
+    "(~123)#",     # Tilde turns 123 into -123, then # fails
+    "(-2.3)#",     # Negative float
     "(-4)^0.5",    # Even root of negative number (non-real)
     "(-9)^(1/2)",  # Square root of negative number
     "(-8)^(1/4)",  # Fourth root of negative number
@@ -166,6 +183,35 @@ SIMPLE_VALID_CASES = [
     ("5!", 120),
     ("(3+2)!", 120),
     ("3!!", 720),       # (3!)! = 6! = 720
+
+    # Sum of digits (#): postfix unary operator, precedence 6 (positive numbers only)
+    ("123#", 6),        # 1+2+3 = 6
+    ("99##", 9),        # 9+9 = 18 -> 1+8 = 9
+    ("2.3#", 5),        # 2+3 = 5
+    ("0#", 0),          # 0 = 0
+    ("0.0#", 0),        # 0+0 = 0
+    ("7#", 7),          # Single digit
+    ("1000#", 1),       # Zeros don't change sum
+    ("12.34#", 10),     # 1+2+3+4 = 10
+    ("12.34##", 1),     # 1+2+3+4 = 10 -> 1+0 = 1
+    ("999###", 9),      # 27 -> 9 -> 9
+    ("(10+23)#", 6),    # 33# = 6
+    ("(1.5+1.8)#", 6),  # 3.3# = 6
+
+    # Minus interaction with # (prec 6 > leading unary minus prec 2.5)
+    ("-123#", -6),      # -(123#) = -(1+2+3) = -6
+    ("--123#", 6),      # -(-(123#)) = 6
+    ("-99##", -9),      # -(99##) = -9
+    ("-2.3#", -5),      # -(2.3#) = -5
+    ("~(123#)", -6),    # Explicit parens: ~(6) = -6
+    ("(~-123)#", 6),    # ~(-123) = 123 -> 123# = 6
+
+    # Combination with factorial (!) (both prec 6, left-to-right)
+    ("3!#", 6),         # (3!)# = 6# = 6
+    ("4!#", 6),         # (4!)# = 24# = 2+4 = 6
+    ("5!#", 3),         # (5!)# = 120# = 1+2+0 = 3
+    ("123#!", 720),     # (123#)! = 6! = 720
+    ("99##!", 362880),  # (99##)! = 9! = 362880
 
     # Precedence 6 interaction (Tilde & Factorial, left-to-right)
     ("~(3!)", -6),      # Explicit parentheses: -(3!) = -6
@@ -262,6 +308,16 @@ PRECEDENCE_AND_ASSOCIATIVITY_CASES = [
     ("~2^2", 4),            # ~ (6) -> -2, ^ (3) -> (-2)^2 = 4 (Contrast with -2^2 = -4!)
     ("-6/3", -2),           # Unary - (2.5) before / (2) -> (-6)/3 = -2
     ("-3*4", -12),          # Unary - (2.5) before * (2) -> (-3)*4 = -12
+
+    # Sum of digits (#, prec 6) cross-precedence interactions
+    ("2+123#^2", 38),       # # (6) -> 6, ^ (3) -> 36, + (1) -> 38
+    ("123#*2+4", 16),       # # (6) -> 6, * (2) -> 12, + (1) -> 16
+    ("2^123#", 64),         # # (6) -> 6, ^ (3) -> 2^6 = 64
+    ("123#@10", 8),         # # (6) -> 6, @ (5) -> 6@10 = 8
+    ("123#$2", 6),          # # (6) -> 6, $ (5) -> 6$2 = 6
+    ("123#&2", 2),          # # (6) -> 6, & (5) -> 6&2 = 2
+    ("100%123#", 4),        # # (6) -> 6, % (4) -> 100%6 = 4
+    ("-123#^2", -36),       # # (6) -> 6, ^ (3) -> 36, unary - (2.5) -> -36
 ]
 
 
@@ -271,7 +327,7 @@ def test_precedence_and_associativity(expression: str, expected: float) -> None:
 
 
 # ==============================================================================
-# 5. COMPLEX EXPRESSIONS (25 expressions, each >= 20 characters)
+# 5. COMPLEX EXPRESSIONS (30 expressions, each >= 20 characters)
 # ==============================================================================
 COMPLEX_EXPRESSIONS = [
     # 1
@@ -324,6 +380,16 @@ COMPLEX_EXPRESSIONS = [
     ("((1 + 2)!!) / (10 * 8) + (15 % 4) ^ 3", 36.0),
     # 25: Interaction between unary minus (2.5) and $, &, @ (5) vs * (2)
     ("(-10 @ 20) + (-3 * 4) - (-8 $ -2) + 50", 31.0),
+    # 26: Sum of digits (#) chained with negative sign and power
+    ("-123# + (99## * 2) - (2.3# ^ 2)", -13.0),
+    # 27: Sum of digits (#) interacting with factorial (!) and min/max/avg
+    ("((5!#)! + 123#) / (99## & 3) + (12.34# @ 6)", 12.0),
+    # 28: Multiple # operators with floats and parentheses
+    ("((19.5 + 10.5)#) ^ 2 + (999## - 2.3#)", 13.0),
+    # 29: Combining # with unary ~ inside explicit parens and modulo
+    ("~(123#) + (456# % 4) + (1000# * 10)", 7.0),
+    # 30: Deep expression with #, !, ~, ^, %, $, &, @
+    ("((23#)! / 10) + ((12.34## + 5) $ 4) - (-99##)", 27.0),
 ]
 
 
