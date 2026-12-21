@@ -1,7 +1,5 @@
 __author__ = "Nadav"
 
-from logging import raiseExceptions
-
 """ A module for the calculator. """
 
 from calc_config import calc_stdin, calc_stdout, calc_stderr, ROUNDING_FLOAT_DIGITS, DEBUG

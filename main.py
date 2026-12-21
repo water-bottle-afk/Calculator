@@ -4,6 +4,7 @@ __author__ = "Nadav"
 from calculator import CalculatorIO
 from calc_config import STDIN_FILE, STDOUT_FILE, STDERR_FILE
 
+
 def entering_manually():
     """ A manually entered exercises. """
     while True:
@@ -16,7 +17,8 @@ def entering_manually():
             break
 
 
-def entering_with_std_once(stdin_path:str, stdout_path:str, stderr_path:str):
+def entering_with_std_once(
+        stdin_path: str, stdout_path: str, stderr_path: str):
     """ Entering exercises with a standard input, output, errors. """
     if len({stdin_path, stdout_path, stderr_path}) < 3:
         raise ValueError("stdin stdout and stderr must be different!")
@@ -30,8 +32,8 @@ def entering_with_std_once(stdin_path:str, stdout_path:str, stderr_path:str):
         calc.run_from_stdin()
 
 
-def entering_with_std(forever: bool = False, stdin_path:str=STDIN_FILE,
-                      stdout_path:str=STDOUT_FILE, stderr_path:str=STDERR_FILE):
+def entering_with_std(forever: bool = False, stdin_path: str = STDIN_FILE,
+                      stdout_path: str = STDOUT_FILE, stderr_path: str = STDERR_FILE):
     """ Entering exercises with a standard input, output, errors. """
     if forever:
         while True:
@@ -47,7 +49,7 @@ def entering_with_std(forever: bool = False, stdin_path:str=STDIN_FILE,
 if __name__ == "__main__":
     try:
         entering_manually()
-        #entering_with_std()
+        # entering_with_std()
     except PermissionError as e:
         print(f"PERMISSION ERROR {str(e)}", flush=True)
     except Exception as e:

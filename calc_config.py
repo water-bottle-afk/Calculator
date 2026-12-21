@@ -1,6 +1,7 @@
 __author__ = "Nadav"
 
-from sys import stdin, stdout, stderr
+from sys import stdin, stdout, stderr  # noqa: F401
+#  the comment above says to lint that stderr is ok with being imported not used
 
 """ A module for configuration. """
 
@@ -41,9 +42,10 @@ SUM_DIGITS_PRIORITY = 6
 
 calc_stdin = stdin
 calc_stdout = stdout
-calc_stderr = stdout # for seeing in the ide view the error, before a new line is written.
+# for seeing in the ide view the error, before a new line is written.
+calc_stderr = stdout
 
-BINARY_RELATIVE_EXPRESSION_INDEXES = (-1,1)
+BINARY_RELATIVE_EXPRESSION_INDEXES = (-1, 1)
 RIGHT_UNARY_RELATIVE_EXPRESSION_INDEXES = (-1,)
 LEFT_UNARY_RELATIVE_EXPRESSION_INDEXES = (1,)
 

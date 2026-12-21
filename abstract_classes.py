@@ -7,6 +7,7 @@ from typing import override
 from abc import ABC, abstractmethod
 from calc_config import *
 
+
 class ExpressionElement(ABC):
     """
     An Interface for representing an expression element.

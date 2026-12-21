@@ -9,6 +9,7 @@ def calc(expression: str) -> float:
     """Evaluate an expression using the project's Calculator class."""
     return Calculator(expression, debug=False).calculate()
 
+
 # ==============================================================================
 # 1. INVALID EXPRESSIONS & ERROR HANDLING (שגיאות תחביר וחישוב לא מוגדר)
 # ==============================================================================
@@ -90,8 +91,10 @@ INVALID_EXPRESSIONS = [
     "4~@3",        # Tilde cannot appear after operand
     "~~3",         # Consecutive tildes forbidden (Section 5 & 6)
     "~-~3",        # Tilde followed by sign minus and tilde (Section 5 & 6)
-    "-~3",         # Leading unary minus cannot be followed by tilde (Section 3b & 6)
-    "--~3",        # Leading unary minus sequence cannot be followed by tilde (Section 6)
+    # Leading unary minus cannot be followed by tilde (Section 3b & 6)
+    "-~3",
+    # Leading unary minus sequence cannot be followed by tilde (Section 6)
+    "--~3",
     "~",           # Standalone tilde
     "(~)",         # Tilde with no operand
 
@@ -105,9 +108,11 @@ INVALID_EXPRESSIONS = [
 
     # Equal precedence (6) left-to-right interaction causing invalid factorial
     "~3!",         # Left-to-right: (~3) = -3, then (-3)! fails (Section 5 & 6)
-    "~--3!",       # Left-to-right: (~(--3)) = -3, then (-3)! fails (Section 5 & 6)
+    # Left-to-right: (~(--3)) = -3, then (-3)! fails (Section 5 & 6)
+    "~--3!",
 
-    # Sum of digits (#) syntax restrictions (Postfix unary operator, precedence 6)
+    # Sum of digits (#) syntax restrictions (Postfix unary operator,
+    # precedence 6)
     "#123",        # Hash must be postfix, not prefix
     "#(3+4)",      # Hash must be postfix
     "#",           # Standalone hash
@@ -117,10 +122,12 @@ INVALID_EXPRESSIONS = [
     "123#(2+1)",   # Missing operator (no implicit multiplication)
 
     # Equal precedence (6) left-to-right interaction causing invalid hash
-    "~123#",       # Left-to-right: (~123) = -123, then (-123)# fails (negative number)
+    # Left-to-right: (~123) = -123, then (-123)# fails (negative number)
+    "~123#",
     "~--123#",     # Left-to-right: (~(--123)) = -123, then (-123)# fails
 
-    # Undefined mathematical operations (Division/modulo by zero, invalid factorial, complex roots, negative #)
+    # Undefined mathematical operations (Division/modulo by zero, invalid
+    # factorial, complex roots, negative #)
     "2/0",
     "10/(3-3)",
     "5/(2-1-1)",
@@ -166,7 +173,8 @@ SIMPLE_VALID_CASES = [
     ("4&9", 4),
     ("4@2", 3),
 
-    # Unary operators: Tilde (~ is prefix, prec 6) and Factorial (! is postfix, prec 6)
+    # Unary operators: Tilde (~ is prefix, prec 6) and Factorial (! is
+    # postfix, prec 6)
     ("~3", -3),
     ("~0", 0),
     ("~-3", 3),
@@ -184,7 +192,8 @@ SIMPLE_VALID_CASES = [
     ("(3+2)!", 120),
     ("3!!", 720),       # (3!)! = 6! = 720
 
-    # Sum of digits (#): postfix unary operator, precedence 6 (positive numbers only)
+    # Sum of digits (#): postfix unary operator, precedence 6 (positive
+    # numbers only)
     ("123#", 6),        # 1+2+3 = 6
     ("99##", 9),        # 9+9 = 18 -> 1+8 = 9
     ("2.3#", 5),        # 2+3 = 5
@@ -225,7 +234,8 @@ SIMPLE_VALID_CASES = [
     ("2---3", -1),
     ("10-3-2", 5),
 
-    # Minus Type B: Leading Unary Minus (prec 2.5: above *,/ (2), below ^ (3), %,$,&,@ (4-5))
+    # Minus Type B: Leading Unary Minus (prec 2.5: above *,/ (2), below ^ (3),
+    # %,$,&,@ (4-5))
     ("-5", -5),
     ("--5", 5),
     ("---5", -5),
@@ -239,7 +249,8 @@ SIMPLE_VALID_CASES = [
     ("-5&-2", 2),       # & (5) before unary - (2.5) -> -(5 & -2) = -(-2) = 2
     ("-4@4", -4),       # @ (5) before unary - (2.5) -> -(4 @ 4) = -4
 
-    # Minus Type C: Sign Minus after an operator (binds directly to operand, prec 7)
+    # Minus Type C: Sign Minus after an operator (binds directly to operand,
+    # prec 7)
     ("2+-2", 0),
     ("2+--3", 5),
     ("2+---3", -1),
@@ -321,8 +332,10 @@ PRECEDENCE_AND_ASSOCIATIVITY_CASES = [
 ]
 
 
-@pytest.mark.parametrize("expression, expected", PRECEDENCE_AND_ASSOCIATIVITY_CASES)
-def test_precedence_and_associativity(expression: str, expected: float) -> None:
+@pytest.mark.parametrize("expression, expected",
+                         PRECEDENCE_AND_ASSOCIATIVITY_CASES)
+def test_precedence_and_associativity(
+        expression: str, expected: float) -> None:
     assert calc(expression) == pytest.approx(expected, rel=1e-9, abs=1e-12)
 
 
@@ -395,5 +408,6 @@ COMPLEX_EXPRESSIONS = [
 
 @pytest.mark.parametrize("expression, expected", COMPLEX_EXPRESSIONS)
 def test_complex_expressions(expression: str, expected: float) -> None:
-    assert len(expression) >= 20, f"Expression too short ({len(expression)} chars): {expression}"
+    assert len(expression) >= 20, f"Expression too short ({
+        len(expression)} chars): {expression}"
     assert calc(expression) == pytest.approx(expected, rel=1e-9, abs=1e-12)

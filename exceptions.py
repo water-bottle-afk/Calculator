@@ -2,8 +2,10 @@ __author__ = "Nadav"
 
 """ A module for exceptions. """
 
+
 class CalcException(Exception):
     """ A class for representing a calc error. """
+
 
 class InvalidExpressionError(CalcException):
     """ A class for representing an invalid expression error. """
@@ -12,7 +14,7 @@ class InvalidExpressionError(CalcException):
         self.message = message
 
     def __str__(self) -> str:
-        return f"""Invalid Expression! {self.message}"""
+        return f"Invalid Expression! {self.message}"
 
 
 class MissingOperandError(CalcException):
@@ -22,7 +24,7 @@ class MissingOperandError(CalcException):
         self.operator = operator
 
     def __str__(self) -> str:
-        return f"""There's a missing Operand! {f"""near {self.operator} """ if self.operator != '' else ''}!"""
+        return f"There's a missing Operand! {f"""near {self.operator} """ if self.operator != '' else ''}!"
 
 
 class MissingOperatorError(CalcException):
@@ -32,7 +34,7 @@ class MissingOperatorError(CalcException):
         self.operand = operand
 
     def __str__(self) -> str:
-        return f"""An operator Expected near {self.operand}"""
+        return f"An operator Expected near {self.operand}"
 
 
 class FactorialOfNegativeValue(CalcException):
@@ -42,7 +44,7 @@ class FactorialOfNegativeValue(CalcException):
         self.value = value
 
     def __str__(self) -> str:
-        return f"""Cannot Factorial a negative value {self.value}!"""
+        return f"Cannot Factorial a negative value {self.value}!"
 
 
 class FactorialOfFloatValue(CalcException):
@@ -52,7 +54,7 @@ class FactorialOfFloatValue(CalcException):
         self.value = value
 
     def __str__(self) -> str:
-        return f"""Cannot Factorial a float value {self.value}!"""
+        return f"Cannot Factorial a float value {self.value}!"
 
 
 class TildeAfterTidleException(CalcException):
@@ -62,7 +64,7 @@ class TildeAfterTidleException(CalcException):
         ...
 
     def __str__(self) -> str:
-        return f"""Cannot Tilde After a Tilde!"""
+        return "Cannot Tilde After a Tilde!"
 
 
 class TildeAfterUnaryMinusException(CalcException):
@@ -72,7 +74,7 @@ class TildeAfterUnaryMinusException(CalcException):
         ...
 
     def __str__(self) -> str:
-        return f"""Cannot Tilde After a Unary Minus!"""
+        return "Cannot Tilde After a Unary Minus!"
 
 
 class ParenthesesError(CalcException):
@@ -82,7 +84,7 @@ class ParenthesesError(CalcException):
         self.message = message
 
     def __str__(self) -> str:
-        return f"""An expression with parentheses must contain BOTH right and left parentheses! {self.message}"""
+        return f"An expression with parentheses must contain BOTH right and left parentheses! {self.message}"
 
 
 class SumDigitsOfANegativeNumber(CalcException):
@@ -92,7 +94,7 @@ class SumDigitsOfANegativeNumber(CalcException):
         ...
 
     def __str__(self) -> str:
-        return f"""Cannot Sum the digits of a negative number!"""
+        return "Cannot Sum the digits of a negative number!"
 
 
 class NotANumberException(CalcException):
@@ -102,7 +104,7 @@ class NotANumberException(CalcException):
         self.number = number
 
     def __str__(self) -> str:
-        return f"""Cannot numberize: \"{self.number}\""""
+        return f"Cannot numberize: \"{self.number}\""
 
 
 class NotARealNumberException(CalcException):
@@ -112,7 +114,7 @@ class NotARealNumberException(CalcException):
         ...
 
     def __str__(self) -> str:
-        return f"""result is not a real Number!"""
+        return "result is not a real Number!"
 
 
 class DivisionByZeroException(CalcException):
@@ -122,7 +124,7 @@ class DivisionByZeroException(CalcException):
         ...
 
     def __str__(self) -> str:
-        return f"""Cannot Divide by zero!"""
+        return "Cannot Divide by zero!"
 
 
 class ModuloByZeroException(CalcException):
@@ -132,7 +134,7 @@ class ModuloByZeroException(CalcException):
         ...
 
     def __str__(self) -> str:
-        return f"""Cannot Modulo by zero!"""
+        return "Cannot Modulo by zero!"
 
 
 class ResultExceedsLimit(CalcException):
@@ -142,7 +144,8 @@ class ResultExceedsLimit(CalcException):
         ...
 
     def __str__(self) -> str:
-        return f"""Result is too big!"""
+        return "Result is too big!"
+
 
 class ZeroToANegativePowerError(CalcException):
     """ A class for representing a result too big error. """
@@ -151,4 +154,4 @@ class ZeroToANegativePowerError(CalcException):
         ...
 
     def __str__(self) -> str:
-        return f"""Result is too big!"""
+        return "Result is too big!"

@@ -25,7 +25,7 @@ class Operand(ExpressionElement):
             except ValueError:
                 raise NotANumberException(number)
 
-        except:
+        except BaseException:
             raise NotANumberException(number)
 
     def set_as_int(self, number):
@@ -40,7 +40,8 @@ class Operand(ExpressionElement):
     def set_as_float(self, number):
         """ Sets the value of the number. (float) .
             :raises ValueError: If the number is not a float."""
-        if str(number)[-1] == '.' or str(number)[0] == '.':  # float number must not start or end with a dot.
+        if str(number)[-1] == '.' or str(number)[
+                0] == '.':  # float number must not start or end with a dot.
             raise ValueError
         self.number = float(number)
         self.type = float
@@ -157,7 +158,6 @@ class Factorial(RightUnaryOperator):
             self.set_expression(expression)
             self.check_if_result_will_exceed_limit()
 
-
     def check_if_result_will_exceed_limit(self):
         """ Checks if the factorial the first expression will exceed the limit.
          :raise ResultExceedsLimit: If the factorial the first expression will exceed the limit."""
@@ -169,7 +169,8 @@ class Factorial(RightUnaryOperator):
         value = None
         try:
             value = int(self.expression.evaluate())
-            if value != float(self.expression.evaluate()):  # value in not an int
+            if value != float(self.expression.evaluate()
+                              ):  # value in not an int
                 raise ValueError
         except ValueError:
             raise FactorialOfFloatValue(self.expression.evaluate())
@@ -312,7 +313,8 @@ class Average(BinaryOperator):
     @override
     def evaluate(self):
         """ Returns the evaluation of this operator """
-        return (self.expression_1.evaluate() + self.expression_2.evaluate()) / 2
+        return (self.expression_1.evaluate() +
+                self.expression_2.evaluate()) / 2
 
 
 class UnaryMinus(LeftUnaryOperator):
