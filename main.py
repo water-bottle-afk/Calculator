@@ -47,7 +47,7 @@ def entering_with_std(forever: bool = False, stdin_path:str=STDIN_FILE,
 if __name__ == "__main__":
     try:
         entering_manually()
-        # entering_with_std()
+        #entering_with_std()
     except PermissionError as e:
         print(f"PERMISSION ERROR {str(e)}", flush=True)
     except Exception as e:

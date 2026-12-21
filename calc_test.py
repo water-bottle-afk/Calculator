@@ -2,6 +2,7 @@ __author__ = "Nadav"
 
 import pytest
 from calculator import Calculator
+from exceptions import CalcException
 
 
 def calc(expression: str) -> float:
@@ -144,7 +145,7 @@ INVALID_EXPRESSIONS = [
 
 @pytest.mark.parametrize("expression", INVALID_EXPRESSIONS)
 def test_invalid_expressions_raise_error(expression: str) -> None:
-    with pytest.raises(Exception):
+    with pytest.raises(CalcException):
         calc(expression)
 
 
