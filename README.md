@@ -8,7 +8,7 @@ A modular mathematical calculator written in Python from scratch, featuring an e
 - **Detailed Exception Handling:** A dedicated exception hierarchy (`exceptions.py`) covering division/modulo by zero, factorial of negative or decimal numbers, sum of digits of negative numbers, invalid parentheses, missing operands/operators, and complex numbers.
 - **Two I/O Modes:**
   - Interactive input via the command line (CLI).
-  - Batch processing from files (`input.txt`, `output.txt`, `errors.txt`), with support for a `raise_exceptions=True` flag for automated testing.
+  -  processing from files (`input.txt`, `output.txt`, `errors.txt`), with support for a `raise_exceptions=True` flag for automated testing.
 
 ## Project Structure
 - `main.py` — Program entry point (manual mode / file mode).
