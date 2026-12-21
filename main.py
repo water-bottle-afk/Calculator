@@ -1,19 +1,19 @@
 __author__ = "Nadav"
 """ A main module. """
 
-from calculator import Calculator
+from calculator import CalculatorIO
 from calc_config import STDIN_FILE, STDOUT_FILE, STDERR_FILE
 
 def entering_manually():
     """ A manually entered exercises. """
     while True:
         try:
+            calc = CalculatorIO()
             st = input("Enter exercise: ")
+            calc.run(st)
+
         except KeyboardInterrupt:
             break
-        calc = Calculator(st)
-        calc.calculate()
-        calc.get_output()
 
 
 def entering_with_std_once(stdin_path:str, stdout_path:str, stderr_path:str):
@@ -26,9 +26,8 @@ def entering_with_std_once(stdin_path:str, stdout_path:str, stderr_path:str):
         open(stdout_path, "w") as stdout,
         open(stderr_path, "w") as stderr,
     ):
-        calc = Calculator(stdin=stdin, stdout=stdout, stderr=stderr)
-        calc.calculate()
-        calc.get_output()
+        calc = CalculatorIO(stdin=stdin, stdout=stdout, stderr=stderr)
+        calc.run_from_stdin()
 
 
 def entering_with_std(forever: bool = False, stdin_path:str=STDIN_FILE,

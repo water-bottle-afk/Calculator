@@ -6,8 +6,7 @@ from calculator import Calculator
 
 def calc(expression: str) -> float:
     """Evaluate an expression using the project's Calculator class."""
-    return Calculator(expression, raise_exceptions=True).calculate()
-
+    return Calculator(expression, debug=False).calculate()
 
 # ==============================================================================
 # 1. INVALID EXPRESSIONS & ERROR HANDLING (שגיאות תחביר וחישוב לא מוגדר)

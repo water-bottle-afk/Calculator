@@ -1,6 +1,6 @@
 __author__ = "Nadav"
 
-from logging import DEBUG
+from logging import raiseExceptions
 
 """ A module for the calculator. """
 
@@ -12,49 +12,29 @@ from exceptions import NotARealNumberException, ResultExceedsLimit
 class Calculator:
     """ A class for the calculator.
         gets the expression (str),
-        stdin, stdout, stderr.
         evaluates the expression and returns the result.
         """
 
     def __init__(self, exercise: str = "",
-                 debug: bool = DEBUG,
-                 raise_exceptions: bool = False,
-                 stdin=calc_stdin,
-                 stdout=calc_stdout,
-                 stderr=calc_stderr):
+                 debug: bool = DEBUG):
 
-        self.output_func = None
         self.evaluator = None
         self.parser = None
         self.result = None
         self.exercise = exercise
-        self.raise_exceptions = raise_exceptions
-
-        self.stdin = stdin
-        if self.stdin != calc_stdin:
-            self.read_from_stdin()
-
-        self.stdout = stdout
-        self.stderr = stderr
         self.debug = debug
-        self.args = None
-
-    def read_from_stdin(self):
-        """ handles the input from the stdin. """
-        self.exercise = self.stdin.readline()
 
     def calculate(self):
         """ calculates the expression and returns the result.
          :returns: the result of the calculation."""
+
+        self.parser = ExpressionParser(self.exercise)
+        self.evaluator = ExpressionEvaluator(self.parser.parse_exercise_to_list(),
+                                             debug=self.debug)
+
+        self.result = self.evaluator.evaluate_parsed_list()
+
         try:
-            self.parser = ExpressionParser(self.exercise)
-            self.evaluator = ExpressionEvaluator(self.parser.parse_exercise_to_list(),
-                                                 debug=self.debug)
-            self.result = self.evaluator.evaluate_parsed_list()
-
-            self.args = []
-            self.output_func = self.get_result
-
             if isinstance(self.result, complex):
                 raise NotARealNumberException
 
@@ -64,39 +44,57 @@ class Calculator:
                 self.result = int(self.result)
             return self.result
 
-        except (OverflowError, ValueError) as e:
-            if self.raise_exceptions:
-                raise ResultExceedsLimit
+        except (OverflowError, ValueError):
+            raise ResultExceedsLimit()
 
-            self.args = [str(ResultExceedsLimit())]
-            self.output_func = self.print_error
 
+class CalculatorIO:
+    """ A class for the IO the calculator. """
+
+    def __init__(self,
+                 stdin=calc_stdin,
+                 stdout=calc_stdout,
+                 stderr=calc_stderr,
+                 raise_exceptions: bool = False):
+
+        self.calculator = None
+        self.stdin = stdin
+        self.stdout = stdout
+        self.stderr = stderr
+        self.raise_exceptions = raise_exceptions
+        self.exercise = ""
+        self.result = None
+
+    def run_from_stdin(self):
+        """ handles the input from the stdin. """
+        self.exercise = self.stdin.readline()
+        self.run(self.exercise)
+
+    def run(self, exercise: str = ""):
+        try:
+            self.exercise = exercise
+
+            self.calculator = Calculator(exercise)
+            self.calculator.calculate()
+            self.result = self.calculator.result
+            self.write_output()
         except Exception as e:
             if self.raise_exceptions:
                 raise e
-            self.args = [str(e)]
-            self.output_func = self.print_error
+            self.write_error(str(e))
 
-    def get_result(self):
+    def write_output(self):
         """ outputs the result of the calculation. """
         try:
             self.stdout.write(f"{self.exercise} = {self.result}\n")
-            self.stdout.flush()  # write it right away
-
-        except (OverflowError, ValueError) as e:
+            self.stdout.flush()
+        except (OverflowError, ValueError):
             if self.raise_exceptions:
-                raise ResultExceedsLimit
+                raise ResultExceedsLimit()
+            self.write_error(str(ResultExceedsLimit()))
 
-            self.args = [str(ResultExceedsLimit())]
-            self.output_func = self.print_error
-            self.output_func(*self.args)
-
-    def print_error(self, error):
+    def write_error(self, error_msg: str):
         """ outputs the Error of the calculation (using the stderr) """
 
-        self.stderr.write(f"ERROR: {error}\n")
-        self.stderr.flush()  # write it right away
-
-    def get_output(self):
-        """ outputs the output of the calculation. """
-        self.output_func(*self.args)
+        self.stderr.write(f"ERROR: {error_msg}\n")
+        self.stderr.flush()
