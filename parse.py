@@ -1,8 +1,5 @@
 __author__ = "Nadav"
 
-from typing import Tuple
-
-from abstract_classes import ExpressionElement, Operator, UnaryOperator
 from operators import *
 from calc_config import *
 from exceptions import *
@@ -71,7 +68,6 @@ class ExpressionParser:
             for example: 3+5*2 will result
             [Operand(3), Add, Operand(5), Multiply, Operand(2)]
             :return List of ExerciseElements"""
-
 
         buffer = ''
         self.separated = []
@@ -149,7 +145,7 @@ class ExpressionEvaluator:
     For example: [2, Add, 3, Multiply, 5] will return 17. 
     """
 
-    def __init__(self, parsed_exercise: list[ExpressionElement], debug:bool = DEBUG):
+    def __init__(self, parsed_exercise: list[ExpressionElement], debug: bool):
         self.parsed_exercise = parsed_exercise
 
         self.operators_symbols = operators_symbols
