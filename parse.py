@@ -149,13 +149,15 @@ class ExpressionEvaluator:
     For example: [2, Add, 3, Multiply, 5] will return 17. 
     """
 
-    def __init__(self, parsed_exercise: list[ExpressionElement]):
+    def __init__(self, parsed_exercise: list[ExpressionElement], debug:bool = DEBUG):
         self.parsed_exercise = parsed_exercise
 
         self.operators_symbols = operators_symbols
         self.delimiter_symbols = delimiter_symbols
         self.priorities = priorities
         self.all_symbols = set(self.operators_symbols.values()).union(set(self.delimiter_symbols.values()))
+
+        self.debug = debug
 
     def evaluate_parsed_list(self):
         """ Modifies the parsed expression into one element expression, and returns its value """
@@ -169,7 +171,7 @@ class ExpressionEvaluator:
                 return self.parsed_exercise[0].evaluate()
 
         while len(self.parsed_exercise) > 1:
-            print(self.parsed_exercise)
+            if self.debug: print(self.parsed_exercise)
 
             index_of_operator, index_of_right_parentheses = self.find_next_operator()
             if index_of_operator is None:

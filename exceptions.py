@@ -5,11 +5,13 @@ __author__ = "Nadav"
 
 class InvalidExpressionError(Exception):
     """ A class for representing an invalid expression error. """
+
     def __init__(self, message: str = ""):
         self.message = message
 
     def __str__(self) -> str:
         return f"""Invalid Expression! {self.message}"""
+
 
 class MissingOperandError(Exception):
     """ A class for representing a missing operand error. """
@@ -18,7 +20,8 @@ class MissingOperandError(Exception):
         self.operator = operator
 
     def __str__(self) -> str:
-        return f"""An operand Expected near {self.operator}!"""
+        return f"""There's a missing Operand! {f"""near {self.operator} """ if self.operator != '' else ''}!"""
+
 
 class MissingOperatorError(Exception):
     """ A class for representing a missing operator error. """
@@ -27,7 +30,7 @@ class MissingOperatorError(Exception):
         self.operand = operand
 
     def __str__(self) -> str:
-        return f"""An operator Expected near {self.operand}!"""
+        return f"""An operator Expected near {self.operand}"""
 
 
 class FactorialOfNegativeValue(Exception):
@@ -49,6 +52,7 @@ class FactorialOfFloatValue(Exception):
     def __str__(self) -> str:
         return f"""Cannot Factorial a float value {self.value}!"""
 
+
 class TildeAfterTidleException(Exception):
     """ A class for representing a tilde after tilde error. """
 
@@ -57,6 +61,7 @@ class TildeAfterTidleException(Exception):
 
     def __str__(self) -> str:
         return f"""Cannot Tilde After a Tilde!"""
+
 
 class TildeAfterUnaryMinusException(Exception):
     """ A class for representing a tilde after unary minus error. """
@@ -67,6 +72,7 @@ class TildeAfterUnaryMinusException(Exception):
     def __str__(self) -> str:
         return f"""Cannot Tilde After a Unary Minus!"""
 
+
 class ParenthesesError(Exception):
     """ A class for representing a parentheses' error. """
 
@@ -75,6 +81,7 @@ class ParenthesesError(Exception):
 
     def __str__(self) -> str:
         return f"""An expression with parentheses must contain BOTH right and left parentheses! {self.message}"""
+
 
 class SumDigitsOfANegativeNumber(Exception):
     """ A class for representing a sum digits of a negative value error. """
@@ -93,16 +100,17 @@ class NotANumberException(Exception):
         self.number = number
 
     def __str__(self) -> str:
-        return f"""Cannot numberize {self.number}!"""
+        return f"""Cannot numberize: \"{self.number}\""""
+
 
 class NotARealNumberException(Exception):
     """ A class for representing a value which is complex error. """
 
-    def __init__(self, number: str = ""):
-        self.number = number
+    def __init__(self):
+        ...
 
     def __str__(self) -> str:
-        return f"""{self.number} is not a real Number!"""
+        return f"""result is not a real Number!"""
 
 
 class DivisionByZeroException(ZeroDivisionError):
@@ -123,6 +131,7 @@ class ModuloByZeroException(Exception):
 
     def __str__(self) -> str:
         return f"""Cannot Modulo by zero!"""
+
 
 class ResultExceedsLimit(Exception):
     """ A class for representing a result too big error. """

@@ -49,10 +49,12 @@ class Calculator:
             self.args = []
             self.output_func = self.get_result
             if isinstance(self.result, complex):
-                raise NotARealNumberException(self.result)
+                raise NotARealNumberException
 
-            if int(self.result) != self.result:
+            if int(self.result) != self.result: #if result is float
                 self.result = round(self.result, ROUNDING_FLOAT_DIGITS)
+            else:
+                self.result = int(self.result)
             return self.result
 
         except (OverflowError,ValueError) as e:

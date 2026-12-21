@@ -154,15 +154,14 @@ class Factorial(RightUnaryOperator):
     def add_expression(self, expression: ExpressionElement):
         """ Adds an expression to the operator. """
         if not self.has_all_elements():
-            self.check_if_result_will_exceed_limit()
             self.set_expression(expression)
-        else:
-            raise ResultExceedsLimit
+            self.check_if_result_will_exceed_limit()
+
 
     def check_if_result_will_exceed_limit(self):
         """ Checks if the factorial the first expression will exceed the limit.
          :raise ResultExceedsLimit: If the factorial the first expression will exceed the limit."""
-        if self.evaluate() < MAX_VALUE_TO_RESULT:
+        if self.evaluate() > MAX_VALUE_TO_RESULT:
             raise ResultExceedsLimit
 
     def factorial_evaluate(self) -> int:
@@ -256,13 +255,20 @@ class Power(BinaryOperator):
                 self.expression_1 = expression
             else:
                 self.expression_2 = expression
+                self.check_if_complex()
                 self.check_if_result_will_exceed_limit()
 
     def check_if_result_will_exceed_limit(self):
         """ Checks if the first expression powered by the second expression will exceed the limit.
             :raise ResultExceedsLimit: If the factorial the first expression will exceed the limit."""
-        if self.evaluate() < MAX_VALUE_TO_RESULT:
+        if self.evaluate() > MAX_VALUE_TO_RESULT:
             raise ResultExceedsLimit
+
+    def check_if_complex(self):
+        """ Checks if the first expression powered by the second expression will be a complex number.
+            :raise NotARealNumberException: If the result is a complex number."""
+        if isinstance(self.evaluate(), complex):
+            raise NotARealNumberException
 
 
 class Min(BinaryOperator):
