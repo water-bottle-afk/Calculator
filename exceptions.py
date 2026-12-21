@@ -11,17 +11,6 @@ class InvalidExpressionError(Exception):
     def __str__(self) -> str:
         return f"""Invalid Expression! {self.message}"""
 
-
-class InvalidInput(Exception):
-    """ A class for representing an invalid Input error. """
-
-    def __init__(self, message: str = ""):
-        self.message = message
-
-    def __str__(self) -> str:
-        return f"""Invalid Input - empty expression! {self.message}"""
-
-
 class MissingOperandError(Exception):
     """ A class for representing a missing operand error. """
 
@@ -134,3 +123,12 @@ class ModuloByZeroException(Exception):
 
     def __str__(self) -> str:
         return f"""Cannot Modulo by zero!"""
+
+class ResultExceedsLimit(Exception):
+    """ A class for representing a result too big error. """
+
+    def __init__(self):
+        ...
+
+    def __str__(self) -> str:
+        return f"""Result is too big!"""

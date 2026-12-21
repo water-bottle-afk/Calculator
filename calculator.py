@@ -4,7 +4,7 @@ __author__ = "Nadav"
 
 from calc_config import calc_stdin, calc_stdout, calc_stderr, ROUNDING_FLOAT_DIGITS
 from parse import ExpressionParser, ExpressionEvaluator
-from exceptions import NotARealNumberException
+from exceptions import NotARealNumberException, ResultExceedsLimit
 
 class Calculator:
     """ A class for the calculator.
@@ -50,8 +50,17 @@ class Calculator:
             self.output_func = self.get_result
             if isinstance(self.result, complex):
                 raise NotARealNumberException(self.result)
-            self.result = round(self.result, ROUNDING_FLOAT_DIGITS)
+
+            if int(self.result) != self.result:
+                self.result = round(self.result, ROUNDING_FLOAT_DIGITS)
             return self.result
+
+        except (OverflowError,ValueError) as e:
+            if self.raise_exceptions:
+                raise ResultExceedsLimit
+
+            self.args = [str(ResultExceedsLimit())]
+            self.output_func = self.print_error
 
         except Exception as e:
             if self.raise_exceptions:
@@ -61,8 +70,16 @@ class Calculator:
 
     def get_result(self):
         """ outputs the result of the calculation. """
-        self.stdout.write(f"{self.exercise} = {self.result}\n")
-        self.stdout.flush() # write it right away
+        try:
+            self.stdout.write(f"{self.exercise} = {self.result}\n")
+            self.stdout.flush() # write it right away
+        except (OverflowError,ValueError) as e:
+            if self.raise_exceptions:
+                raise ResultExceedsLimit
+
+            self.args = [str(ResultExceedsLimit())]
+            self.output_func = self.print_error
+            self.output_func(*self.args)
 
     def print_error(self, error):
         """ outputs the Error of the calculation (using the stderr) """

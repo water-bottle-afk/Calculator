@@ -169,6 +169,8 @@ class ExpressionEvaluator:
                 return self.parsed_exercise[0].evaluate()
 
         while len(self.parsed_exercise) > 1:
+            print(self.parsed_exercise)
+
             index_of_operator, index_of_right_parentheses = self.find_next_operator()
             if index_of_operator is None:
                 raise InvalidExpressionError

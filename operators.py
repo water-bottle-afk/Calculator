@@ -150,6 +150,21 @@ class Factorial(RightUnaryOperator):
         """ Returns the evaluation of this operator """
         return self.factorial_evaluate()
 
+    @override
+    def add_expression(self, expression: ExpressionElement):
+        """ Adds an expression to the operator. """
+        if not self.has_all_elements():
+            self.check_if_result_will_exceed_limit()
+            self.set_expression(expression)
+        else:
+            raise ResultExceedsLimit
+
+    def check_if_result_will_exceed_limit(self):
+        """ Checks if the factorial the first expression will exceed the limit.
+         :raise ResultExceedsLimit: If the factorial the first expression will exceed the limit."""
+        if self.evaluate() < MAX_VALUE_TO_RESULT:
+            raise ResultExceedsLimit
+
     def factorial_evaluate(self) -> int:
         """ Returns the evaluation of this operator """
         value = None
@@ -229,6 +244,25 @@ class Power(BinaryOperator):
     def evaluate(self):
         """ Returns the evaluation of this operator """
         return self.expression_1.evaluate() ** self.expression_2.evaluate()
+
+    @override
+    def add_expression(self, expression: ExpressionElement):
+        """ Adds an expression to the operator.
+        if the first expression does NOT exist, it sets it.
+        if the first expression exists, the second expression is added. """
+
+        if not self.has_all_elements():
+            if self.expression_1 is None:
+                self.expression_1 = expression
+            else:
+                self.expression_2 = expression
+                self.check_if_result_will_exceed_limit()
+
+    def check_if_result_will_exceed_limit(self):
+        """ Checks if the first expression powered by the second expression will exceed the limit.
+            :raise ResultExceedsLimit: If the factorial the first expression will exceed the limit."""
+        if self.evaluate() < MAX_VALUE_TO_RESULT:
+            raise ResultExceedsLimit
 
 
 class Min(BinaryOperator):
