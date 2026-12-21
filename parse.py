@@ -191,7 +191,8 @@ class ExpressionEvaluator:
 
         if index_of_right_parentheses is not None:  # creating a Parentheses Operator
             evaluator_in_parentheses = ExpressionEvaluator(
-                self.parsed_exercise[operator_index + 1:index_of_right_parentheses]
+                self.parsed_exercise[operator_index + 1:index_of_right_parentheses],
+                self.debug
             )
             new_expression = evaluator_in_parentheses.evaluate_parsed_list()
             parentheses_operator = Parentheses()
