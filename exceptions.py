@@ -143,3 +143,12 @@ class ResultExceedsLimit(CalcException):
 
     def __str__(self) -> str:
         return f"""Result is too big!"""
+
+class ZeroToANegativePowerError(CalcException):
+    """ A class for representing a result too big error. """
+
+    def __init__(self):
+        ...
+
+    def __str__(self) -> str:
+        return f"""Result is too big!"""

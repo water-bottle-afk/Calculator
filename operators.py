@@ -255,6 +255,7 @@ class Power(BinaryOperator):
                 self.expression_1 = expression
             else:
                 self.expression_2 = expression
+                self.check_if_zero_to_the_negative_power()
                 self.check_if_complex()
                 self.check_if_result_will_exceed_limit()
 
@@ -269,6 +270,12 @@ class Power(BinaryOperator):
             :raise NotARealNumberException: If the result is a complex number."""
         if isinstance(self.evaluate(), complex):
             raise NotARealNumberException
+
+    def check_if_zero_to_the_negative_power(self):
+        """ Checks if the first expression powered by the second expression will be a zero to a negative power.
+            :raise ZeroToANegativePowerError: if there will be a zero to a negative power at evaluation time."""
+        if self.expression_1.evaluate() == 0 and self.expression_2.evaluate() < 0:
+            raise ZeroToANegativePowerError
 
 
 class Min(BinaryOperator):
