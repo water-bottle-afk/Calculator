@@ -382,7 +382,7 @@ class LeftParentheses:
 
 
 # A list of all of the operators.
-OPERATORS = [
+operators = [
     Add,
     Subtract,
     Multiply,
@@ -406,12 +406,12 @@ delimiters = [
 
 # creating a dictionary of operators and symbols. {op_class: op_symbol}
 
-operators_symbols = {operator: operator.symbol for operator in OPERATORS}
+operators_symbols = {operator: operator.symbol for operator in operators}
 delimiter_symbols = {delimiter: delimiter.symbol for delimiter in delimiters}
 
 # creating a dictionary of priorities {op_priority: list[op_class]}
 priorities: dict[int | float, list[type[Operator]]] = {}
-for op in OPERATORS:
+for op in operators:
     if op.priority not in priorities:
         priorities[op.priority] = [op]
     else:
